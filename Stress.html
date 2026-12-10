@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-condition="stress">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>EQUILIBRIUM - Stress AR Demonstration</title>
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <script src="ar-ui.js" defer></script>
+    <script type="module" src="Stress.js"></script>
+</head>
+<body>
+
+    <!-- 1. Centered Modal Introduction Popup -->
+    <div id="introModal">
+        <div class="intro-card">
+            <div class="intro-badge-row">
+                <span class="intro-sdg-tag">UN SDG 3 • Good Health</span>
+                <span class="intro-brand-caption">Web AR</span>
+            </div>
+            <h2>Stress Awareness</h2>
+            <p>
+                Spot stress overload and practice supportive responses in Web AR.
+            </p>
+            <ul>
+                <li><strong>Step 1:</strong> Quick 3-question check</li>
+                <li><strong>Step 2:</strong> Test helpful vs high-pressure replies</li>
+            </ul>
+            <button class="dismiss-btn" id="startArBtn" type="button" data-ar-mode="surface">Start surface tracking</button>
+            <button class="dismiss-btn ar-guide-btn" id="introGuideBtn" type="button">Watch introduction</button>
+            <p id="arStartStatus" class="ar-start-status" role="status"></p>
+        </div>
+    </div>
+
+    <!-- Introduction video -->
+    <div id="videoModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+        <div class="video-card">
+            <div class="video-header">
+                <span class="video-title" id="guideTitle">🎬 Good Stress vs Bad Stress</span>
+                <button class="video-close-x" id="closeVideoX" type="button" aria-label="Close video">×</button>
+            </div>
+            <div class="video-box" id="videoBoxContainer">
+                <video id="guideVideo" src="assets/video/good%20stress%20vs%20bad%20stress.mp4" controls playsinline preload="none"></video>
+            </div>
+            <p id="guidePlaybackStatus" class="guide-playback-status" role="status"></p>
+            <a class="guide-video-link" href="assets/video/good%20stress%20vs%20bad%20stress.mp4" target="_blank" rel="noopener">Open video in a new tab</a>
+            <button class="video-dismiss-btn" id="dismissVideoBtn" type="button">Close introduction →</button>
+        </div>
+    </div>
+
+    <!-- 2. Compact Top Navigation HUD -->
+    <header id="topNav">
+        <div class="nav-left">
+            <a href="index.html" class="nav-back-btn" title="Return to Main Menu">← Menu</a>
+            <span class="nav-brand-title">EQUILIBRIUM</span>
+            <button class="nav-back-btn ar-exit-btn" id="exitArBtn" type="button" hidden>Exit AR</button>
+        </div>
+
+        <div class="nav-right">
+            <div id="trackingPill" title="AR tracking status">
+                <span class="status-dot"></span>
+                <span id="trackingStatusText">AR ready</span>
+            </div>
+
+            <button id="soundToggleBtn" class="nav-icon-btn" title="Toggle Audio / Voice">🔊</button>
+            <button id="resetViewBtn" class="nav-icon-btn" title="Reset 3D Scene View">↺</button>
+            <button id="videoPromptBtn" class="nav-icon-btn" title="Watch Video Guide">🎬</button>
+            <button id="helpBtn" class="nav-icon-btn" title="Open Information Guide">ℹ</button>
+        </div>
+    </header>
+
+    <p id="arPlacementStatus" class="ar-placement-status" role="status" hidden></p>
+
+    <!-- 3. Slim Floating Dialogue Card -->
+    <section id="dialogueCard">
+        <div class="dialogue-meta-row">
+            <div class="dialogue-speaker-tag">
+                <span>👤</span>
+                <span id="speakerLabel">Avatar Thought</span>
+            </div>
+            <div class="dock-heading">
+                <div class="soundwave" id="soundwaveVisualizer">
+                    <span class="soundwave-bar"></span>
+                    <span class="soundwave-bar"></span>
+                    <span class="soundwave-bar"></span>
+                </div>
+                <span class="dialogue-mood-pill" id="avatarMoodPill">Stressed</span>
+            </div>
+        </div>
+
+        <div id="thoughtBubble">
+            Start AR to place the scene.
+        </div>
+
+        <div class="dialogue-footer-actions">
+            <span class="dialogue-hint-text">Tap to listen 🔊</span>
+            <button class="dialogue-btn-pill" id="nextThoughtBtnQuick">↻ Next</button>
+        </div>
+    </section>
+
+    <!-- 3b. Floating Circular Tap-and-Hold Prompt -->
+    <div id="arActionBar">
+        <button id="arPrimaryActionBtn" class="ar-hold-circle" title="Tap or hold to unwind">
+            <svg class="ar-circle-svg" viewBox="0 0 80 80">
+                <circle class="ar-circle-track" cx="40" cy="40" r="35"></circle>
+                <circle class="ar-circle-progress" id="breathCircleProgress" cx="40" cy="40" r="35"></circle>
+            </svg>
+            <div class="ar-circle-inner">
+                <span class="ar-circle-icon">🌬️</span>
+                <span class="ar-circle-text" id="arPrimaryActionLabel">Hold</span>
+            </div>
+        </button>
+        <button id="orbProgressPill" class="ar-orb-badge" title="Tap the 3 glowing orbs around the avatar">
+            ✨ 0/3
+        </button>
+    </div>
+
+    <!-- 4. Streamlined Bottom Interactive Dock -->
+    <main id="ui-panel">
+
+        <div class="dock-header-bar" id="dockToggleBtn" title="Collapse / Expand">
+            <span class="dock-header-title" id="dockHeaderTitle">📋 Step 1: Quick Check</span>
+            <span class="dock-toggle-arrow" id="dockToggleArrow">▼</span>
+        </div>
+
+        <div class="ar-distance-controls" id="arDistanceControls" role="group" aria-label="Scene distance" hidden>
+            <span>Scene distance</span>
+            <button type="button" data-distance-step="-1">Nearer</button>
+            <button type="button" data-distance-step="1">Farther</button>
+        </div>
+
+        <!-- Step 1: Assessment -->
+        <div id="questionnairePanel"></div>
+
+        <!-- Step 2: Response Lab -->
+        <div id="responseLabArea">
+            <div id="choices"></div>
+
+            <button id="reviewAssessmentBtn">
+                📋 View Summary
+            </button>
+        </div>
+
+        <!-- Impact Analysis Panel -->
+        <div id="impactPanel">
+            <div class="impact-header-row">
+                <div class="impact-strategy-title" id="impactStrategyTitle">
+                    <span>💚</span> Share the Load
+                </div>
+                <span class="card-badge badge-support" id="impactBadge">Support</span>
+            </div>
+
+            <div class="gauges-container">
+                <div class="gauge-item">
+                    <div class="gauge-label-row">
+                        <span class="gauge-label-positive">Relief</span>
+                        <span id="safetyPercent">95%</span>
+                    </div>
+                    <div class="gauge-bar-track">
+                        <div class="gauge-bar-fill fill-safety" id="safetyBar"></div>
+                    </div>
+                </div>
+
+                <div class="gauge-item">
+                    <div class="gauge-label-row">
+                        <span class="gauge-label-negative">Strain</span>
+                        <span id="pressurePercent">12%</span>
+                    </div>
+                    <div class="gauge-bar-track">
+                        <div class="gauge-bar-fill fill-pressure" id="pressureBar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="impact-body-card" id="impactText"></div>
+
+            <div class="impact-actions-grid">
+                <button class="impact-primary-btn" id="returnBtn">
+                    <span>←</span> Back
+                </button>
+                <button class="impact-secondary-btn" id="replayVoiceBtn">
+                    <span>🔊</span> Replay
+                </button>
+            </div>
+        </div>
+
+        <div id="infoPanel">
+            Waiting for AR to start.
+        </div>
+
+    </main>
+
+</body>
+</html>
