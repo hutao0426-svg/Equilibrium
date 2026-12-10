@@ -5,6 +5,8 @@ const initialDistance = 1.35;
 const minimumDistance = 0.65;
 const maximumDistance = 4.5;
 const distanceStep = 0.3;
+const maximumXrRenderScale = 1.4;
+const horizontalDistancePerUnitOfHeight = 1.5;
 
 async function openSurfaceTracking(signal, onEnd, showPlacement) {
   if (!window.isSecureContext || !navigator.xr) {
@@ -44,7 +46,12 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.xr.enabled = true;
     renderer.xr.setReferenceSpaceType("local");
+    const nativeScale = globalThis.XRWebGLLayer?.getNativeFramebufferScaleFactor?.(session);
+    if (Number.isFinite(nativeScale) && nativeScale > 1) {
+      renderer.xr.setFramebufferScaleFactor(Math.min(nativeScale, maximumXrRenderScale));
+    }
     await renderer.xr.setSession(session);
+    renderer.xr.setFoveation(0);
 
     const referenceSpace = renderer.xr.getReferenceSpace();
     const viewerSpace = await session.requestReferenceSpace("viewer");
@@ -143,7 +150,14 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
       if (!viewer) return;
       const firstPlacement = !placement.visible;
       const hitDistance = horizontalDirection(hitPoint, viewer);
-      placement.position.copy(hitPoint).addScaledVector(direction, Math.max(0, initialDistance - hitDistance));
+      // Give floor placement room when the viewer is high above the miniature.
+      const heightAboveScene = Math.max(0, viewer.position.y - hitPoint.y - content.position.y);
+      const placementDistance = THREE.MathUtils.clamp(
+        heightAboveScene * horizontalDistancePerUnitOfHeight,
+        initialDistance,
+        maximumDistance
+      );
+      placement.position.copy(hitPoint).addScaledVector(direction, Math.max(0, placementDistance - hitDistance));
       // The avatars already turn 90 degrees within the scene.
       placement.rotation.y = Math.atan2(-direction.x, -direction.z) + Math.PI / 2;
       content.rotation.set(0, 0, 0);
@@ -242,6 +256,7 @@ export function bindArTracking(startApp, resetApp) {
   const exitButton = document.getElementById("exitArBtn");
   const resetButton = document.getElementById("resetViewBtn");
   const distanceControls = document.getElementById("arDistanceControls");
+  const orbHint = document.getElementById("orbHint");
   let activeRun;
 
   if (preview) {
@@ -266,6 +281,7 @@ export function bindArTracking(startApp, resetApp) {
     if (activeRun !== run) return;
     run.controller.abort();
     resetApp();
+    if (orbHint) orbHint.hidden = false;
     delete document.body.dataset.arMode;
     placementStatus.hidden = true;
     distanceControls.hidden = true;
@@ -282,7 +298,7 @@ export function bindArTracking(startApp, resetApp) {
   };
 
   startButton.addEventListener("click", async () => {
-    if (activeRun) return;
+    if (activeRun || startButton.disabled) return;
     const run = { controller: new AbortController() };
     activeRun = run;
     const { signal } = run.controller;

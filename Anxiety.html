@@ -22,13 +22,21 @@
             </div>
             <h2>Anxiety Awareness</h2>
             <p>
-                Spot anxiety signs and practice calming responses.
+                Anxiety can be a normal response to a perceived threat. It becomes more concerning when it persists or disrupts daily life.
             </p>
             <ul>
                 <li><strong>Step 1:</strong> Quick 3-question check</li>
                 <li><strong>Step 2:</strong> Test calming vs unhelpful replies</li>
             </ul>
-            <button class="dismiss-btn" id="startArBtn" type="button" data-ar-mode="surface">Start surface tracking</button>
+            <fieldset class="topic-check" data-feedback="Correct. Pay attention to how long the anxiety lasts and how it affects daily life.">
+                <legend>Before you start</legend>
+                <p>When can anxiety be a sign of a more lasting problem?</p>
+                <button type="button" class="q-opt-btn">When nerves ease after an event ends</button>
+                <button type="button" class="q-opt-btn">When someone feels briefly nervous before a challenge</button>
+                <button type="button" class="q-opt-btn" data-correct>When it persists or regularly disrupts daily activities</button>
+                <p class="topic-feedback" role="status"></p>
+            </fieldset>
+            <button class="dismiss-btn" id="startArBtn" type="button" data-ar-mode="surface" disabled>Start surface tracking</button>
             <button class="dismiss-btn ar-guide-btn" id="introGuideBtn" type="button">Watch introduction</button>
             <p id="arStartStatus" class="ar-start-status" role="status"></p>
         </div>
@@ -45,7 +53,7 @@
                 <video id="guideVideo" src="assets/video/what%20is%20anxiety.mp4" controls playsinline preload="none"></video>
             </div>
             <p id="guidePlaybackStatus" class="guide-playback-status" role="status"></p>
-            <a class="guide-video-link" href="assets/video/what%20is%20anxiety.mp4" target="_blank" rel="noopener">Open video in a new tab</a>
+            <a class="guide-video-link" href="https://youtu.be/NYzowu-EaPY" target="_blank" rel="noopener">Original video on YouTube · Beyond Blue</a>
             <button class="video-dismiss-btn" id="dismissVideoBtn" type="button">Close introduction →</button>
         </div>
     </div>
@@ -112,9 +120,10 @@
                 <span class="ar-circle-text" id="arPrimaryActionLabel">Hold</span>
             </div>
         </button>
-        <button id="orbProgressPill" class="ar-orb-badge" title="Tap the 3 glowing orbs around the avatar">
+        <button id="orbProgressPill" class="ar-orb-badge" title="Reset explored orbs">
             ✨ 0/3
         </button>
+        <p id="orbHint" class="ar-orb-hint" role="status">Tap a glowing orb to hear how anxiety can feel and one way to respond. Green means explored.</p>
     </div>
 
     <!-- 4. Streamlined Bottom Interactive Dock -->

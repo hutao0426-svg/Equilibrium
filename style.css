@@ -743,8 +743,40 @@ body {
     padding: 18px;
     width: 100%;
     max-width: 390px;
+    max-height: 100%;
+    overflow-y: auto;
+    box-sizing: border-box;
     text-align: left;
     box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.7);
+}
+
+.topic-check {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    padding: 8px;
+    margin: 0 0 10px;
+    border: 1px solid var(--border-glass);
+    border-radius: 10px;
+}
+
+.topic-check legend {
+    padding: 0 4px;
+    color: var(--primary-light);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.topic-check p {
+    margin: 0;
+}
+
+.topic-check .topic-feedback:empty {
+    display: none;
+}
+
+.topic-check .q-opt-btn:disabled {
+    cursor: default;
 }
 
 .intro-badge-row {
@@ -1053,6 +1085,27 @@ body[data-ar-mode] .nav-brand-title {
     align-items: center;
     gap: 7px;
     z-index: 9998;
+}
+
+.ar-orb-hint {
+    position: absolute;
+    right: calc(100% + 8px);
+    bottom: 0;
+    width: min(210px, calc(100vw - 108px));
+    box-sizing: border-box;
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(var(--primary-rgb), 0.45);
+    background: rgba(15, 23, 42, 0.94);
+    color: var(--text-main);
+    font-size: 0.75rem;
+    line-height: 1.35;
+    pointer-events: none;
+}
+
+#arPlacementStatus:not([hidden]) ~ #arActionBar .ar-orb-hint {
+    visibility: hidden;
 }
 
 .ar-hold-circle {
@@ -1553,7 +1606,7 @@ body[data-ar-mode] .nav-brand-title {
     width: 8%;
 }
 
-[data-condition="depression"] .question-thought {
+.question-thought {
     background: rgba(30, 41, 59, 0.8);
     border-left: 3px solid var(--primary);
     border-radius: 6px;

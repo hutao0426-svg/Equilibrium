@@ -4,14 +4,36 @@
     const playbackStatus = document.getElementById("guidePlaybackStatus");
     const closeVideoX = document.getElementById("closeVideoX");
     const startArBtn = document.getElementById("startArBtn");
+    const topicCheck = document.querySelector(".topic-check");
+    const topicChoices = topicCheck?.querySelectorAll("button");
     let opener;
+
+    if (topicCheck) {
+        const feedback = topicCheck.querySelector(".topic-feedback");
+        for (const choice of topicChoices) {
+            choice.addEventListener("click", () => {
+                for (const option of topicChoices) option.classList.remove("is-incorrect");
+                if (!choice.hasAttribute("data-correct")) {
+                    choice.classList.add("is-incorrect");
+                    feedback.textContent = "Try again. Use the topic summary above.";
+                    return;
+                }
+
+                choice.classList.add("is-correct");
+                feedback.textContent = topicCheck.dataset.feedback;
+                for (const option of topicChoices) option.disabled = true;
+                startArBtn.disabled = false;
+                startArBtn.focus();
+            });
+        }
+    }
 
     function showVideoError() {
         if (playbackStatus) playbackStatus.textContent = "The video could not load. Try opening it in a new tab.";
     }
 
     function openVideoPrompt(event) {
-        opener = event?.currentTarget ?? startArBtn;
+        opener = event?.currentTarget ?? (startArBtn?.disabled ? topicChoices?.[0] : startArBtn);
         videoModal.classList.add("open");
         closeVideoX?.focus();
         if (!guideVideo) return;

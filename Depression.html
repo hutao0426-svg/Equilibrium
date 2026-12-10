@@ -22,13 +22,21 @@
             </div>
             <h2>Depression Awareness</h2>
             <p>
-                Observe behavioral signs and test supportive responses.
+                Depression can involve a lasting low mood, loss of interest in activities, or pulling away from other people.
             </p>
             <ul>
-                <li><strong>Step 1:</strong> Quick trait check (3–4 taps)</li>
+                <li><strong>Step 1:</strong> Four questions about the introduction</li>
                 <li><strong>Step 2:</strong> Try responses & see impact</li>
             </ul>
-            <button class="dismiss-btn" id="startArBtn" type="button" data-ar-mode="surface">Start surface tracking</button>
+            <fieldset class="topic-check" data-feedback="Correct. Losing interest over time is one possible sign of depression.">
+                <legend>Before you start</legend>
+                <p>Which example could be a sign of depression?</p>
+                <button type="button" class="q-opt-btn">Feeling disappointed after one setback</button>
+                <button type="button" class="q-opt-btn" data-correct>Gradually losing interest in activities you used to enjoy</button>
+                <button type="button" class="q-opt-btn">Feeling tired after an unusually busy day</button>
+                <p class="topic-feedback" role="status"></p>
+            </fieldset>
+            <button class="dismiss-btn" id="startArBtn" type="button" data-ar-mode="surface" disabled>Start surface tracking</button>
             <button class="dismiss-btn ar-guide-btn" id="introGuideBtn" type="button">Watch introduction</button>
             <p id="arStartStatus" class="ar-start-status" role="status"></p>
         </div>
@@ -45,7 +53,7 @@
                 <video id="guideVideo" src="assets/video/What%20is%20depression_.mp4" controls playsinline preload="none"></video>
             </div>
             <p id="guidePlaybackStatus" class="guide-playback-status" role="status"></p>
-            <a class="guide-video-link" href="assets/video/What%20is%20depression_.mp4" target="_blank" rel="noopener">Open video in a new tab</a>
+            <a class="guide-video-link" href="https://youtu.be/Oh_SSc492Ac" target="_blank" rel="noopener">Original video on YouTube · Beyond Blue</a>
             <button class="video-dismiss-btn" id="dismissVideoBtn" type="button">Close introduction →</button>
         </div>
     </div>
@@ -121,9 +129,10 @@
                 <span class="ar-circle-text" id="arPrimaryActionLabel">Sunlight</span>
             </div>
         </button>
-        <button id="orbProgressPill" class="ar-orb-badge" title="Tap the 3 glowing orbs around the avatar">
+        <button id="orbProgressPill" class="ar-orb-badge" title="Reset explored orbs">
             ✨ 0/3
         </button>
+        <p id="orbHint" class="ar-orb-hint" role="status">Tap a glowing orb to hear a sign of depression and one way to offer support. Green means explored.</p>
     </div>
 
     <!-- 4. Streamlined Bottom Interactive Dock -->

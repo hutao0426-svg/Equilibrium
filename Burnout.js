@@ -9,9 +9,9 @@ const thoughts = [
 
 const questionnaireQuestions = [
   {
-    category: "Energy",
+    category: "Energy at Work",
     dialogue: thoughts[0],
-    question: "Which dimension of burnout is most visible in this thought?",
+    question: "Which dimension of workplace burnout describes how the avatar feels before the workday starts?",
     options: [
       { text: "Mental distance from work", correct: false },
       { text: "Reduced professional efficacy", correct: false },
@@ -20,9 +20,9 @@ const questionnaireQuestions = [
     explanation: "Feeling depleted before the workday begins illustrates the exhaustion dimension."
   },
   {
-    category: "Connection to Work",
+    category: "Attitude Toward Work",
     dialogue: thoughts[1],
-    question: "What change in the avatar's relationship to work is illustrated here?",
+    question: "Which dimension of workplace burnout describes this change in the avatar’s attitude toward the project?",
     options: [
       { text: "Reduced professional efficacy", correct: false },
       { text: "Mental distance from work", correct: true },
@@ -31,9 +31,9 @@ const questionnaireQuestions = [
     explanation: "Feeling detached from work that used to matter illustrates mental distance."
   },
   {
-    category: "Sense of Effectiveness",
+    category: "Confidence at Work",
     dialogue: thoughts[2],
-    question: "Which dimension best matches the avatar's sense of no longer being effective?",
+    question: "Which dimension of workplace burnout describes the avatar’s change in confidence about familiar tasks?",
     options: [
       { text: "Reduced professional efficacy", correct: true },
       { text: "Mental distance from work", correct: false },
@@ -226,7 +226,7 @@ initializeWorkplaceAr({
   initialMood: "Drained",
   thoughtMood: "Drained",
   checkHint: "Choose the dimension shown in the avatar's thought.",
-  summaryHeading: "Workplace Burnout Signs",
+  summaryHeading: "Dimensions of Workplace Burnout",
   summaryItems: [
     "Exhaustion from ongoing workplace demands",
     "Mental distance or cynicism about work",

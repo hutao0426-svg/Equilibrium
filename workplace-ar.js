@@ -65,6 +65,7 @@ export function initializeWorkplaceAr({
   const arPrimaryActionLabel = document.getElementById("arPrimaryActionLabel");
   const breathCircleProgress = document.getElementById("breathCircleProgress");
   const orbProgressPill = document.getElementById("orbProgressPill");
+  const orbHint = document.getElementById("orbHint");
 
   /* ----------------------------------------------------
      5. AUDIO & MALE VOICE SYNTHESIS
@@ -435,6 +436,8 @@ export function initializeWorkplaceAr({
         <span class="question-progress">${index + 1} / ${questionnaireQuestions.length}</span>
       </div>
 
+      <p class="question-thought">“${q.dialogue}”</p>
+
       <div class="question-prompt">
         ${q.question}
       </div>
@@ -521,7 +524,7 @@ export function initializeWorkplaceAr({
       </div>
 
       <div class="assessment-traits">
-        <strong>${summaryHeading} Spotted:</strong>
+        <strong>${summaryHeading}</strong>
         <ul>
           ${summaryItems.map(item => `<li>${item}</li>`).join("")}
         </ul>
@@ -849,6 +852,7 @@ export function initializeWorkplaceAr({
         const orbHits = raycaster.intersectObjects(symptomOrbs, false);
         if (orbHits.length > 0) {
           const hitOrb = orbHits[0].object;
+          orbHint.hidden = true;
           hitOrb.userData.cleared = true;
           hitOrb.material.color.setHex(0x34d399);
           hitOrb.material.opacity = 0.95;
@@ -858,7 +862,7 @@ export function initializeWorkplaceAr({
           motion?.react("calm");
           updateOrbBadge();
 
-          setDialogue(hitOrb.userData.reply, `Orb • ${hitOrb.userData.label}`, orbs.mood);
+          setDialogue(hitOrb.userData.reply, `Stress sign • ${hitOrb.userData.label}`, orbs.mood);
           playDialogueAudio(hitOrb.userData.reply);
 
           const clearedCount = symptomOrbs.filter((o) => o.userData.cleared).length;
@@ -866,7 +870,7 @@ export function initializeWorkplaceAr({
             updateSceneLighting({ sky: action.skyColor, ground: 0x94a3b8, intensity: 1.25 });
             if (infoPanel) infoPanel.textContent = orbs.completed;
           } else if (infoPanel) {
-            infoPanel.textContent = `${orbs.tappedLabel} "${hitOrb.userData.label}" (${clearedCount}/${symptomOrbs.length}).`;
+            infoPanel.textContent = `Explored ${hitOrb.userData.label} (${clearedCount}/${symptomOrbs.length}).`;
           }
           return;
         }

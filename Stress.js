@@ -90,31 +90,31 @@ const interactiveResponses = [
 ---------------------------------------------------- */
 const questionnaireQuestions = [
   {
-    category: "Mental Load",
-    dialogue: "My deadlines keep piling up and I can't keep up.",
-    question: "Too many demands at once. Which sign is this?",
+    category: "Helpful Short-Term Stress",
+    dialogue: "I feel some pressure about the deadline, but it’s helping me focus. I expect it to ease once I finish.",
+    question: "Which type of stress does the avatar describe?",
     options: [
-      { text: "Physical muscle tension", correct: false },
-      { text: "Cognitive overload", correct: true },
-      { text: "Irritability", correct: false }
+      { text: "Prolonged stress that interferes with recovery", correct: false },
+      { text: "Short-term stress that helps with a challenge", correct: true },
+      { text: "Overwhelming stress that makes it harder to focus", correct: false }
     ],
-    explanation: "When demands outpace time and energy, focus breaks down fast."
+    explanation: "The introduction shows how a manageable amount of stress can help someone respond to a short-term challenge."
   },
   {
-    category: "Physical Sign",
-    dialogue: "My shoulders are stiff and I've had a headache all day.",
-    question: "Which possible physical sign of stress is illustrated here?",
+    category: "Stress and Recovery",
+    dialogue: "Work has been intense for weeks. I can't switch off my brain even when I lie down.",
+    question: "Which detail shows that ongoing stress is interfering with the avatar’s recovery?",
     options: [
-      { text: "Muscle tension", correct: true },
-      { text: "Changes in appetite", correct: false },
-      { text: "Difficulty falling asleep", correct: false }
+      { text: "Difficulty winding down at bedtime", correct: true },
+      { text: "Temporary alertness while working", correct: false },
+      { text: "Relief after finishing a task", correct: false }
     ],
-    explanation: "Stress can be accompanied by tight muscles and headaches."
+    explanation: "The avatar is still feeling the effects of work pressure when it is time to rest."
   },
   {
-    category: "Emotional Sign",
+    category: "Emotional Response to Stress",
     dialogue: "Even small noises make me snap right now.",
-    question: "Snapping over tiny things. What does it signal?",
+    question: "Which emotional response to stress is illustrated by the avatar snapping at small interruptions?",
     options: [
       { text: "Difficulty switching off at bedtime", correct: false },
       { text: "Difficulty prioritizing tasks", correct: false },
@@ -125,9 +125,9 @@ const questionnaireQuestions = [
 ];
 
 const orbDataList = [
-  { pos: [-0.24, 0.18, 0.22], color: 0xfb7185, label: "Deadline Rush", reply: "Slowing down helps me think more clearly." },
-  { pos: [0.24, 0.18, 0.22], color: 0xf97316, label: "Tight Shoulders", reply: "Dropping my shoulders took off a lot of strain." },
-  { pos: [0, 0.35, 0.18], color: 0xfbbf24, label: "Mental Noise", reply: "It feels a bit quieter in my head now." }
+  { pos: [-0.24, 0.18, 0.22], color: 0xfb7185, label: "Workload Overload", reply: "The deadlines are piling up. Choosing one task to start with makes the list feel more manageable." },
+  { pos: [0.24, 0.18, 0.22], color: 0xf97316, label: "Muscle Tension", reply: "My shoulders have been tense all day. A short break away from the desk gives me a chance to loosen up." },
+  { pos: [0, 0.35, 0.18], color: 0xfbbf24, label: "Difficulty Winding Down", reply: "I keep thinking about work at bedtime. Writing down tomorrow's first task helps me put the list aside for tonight." }
 ];
 
 initializeWorkplaceAr({
@@ -140,12 +140,12 @@ initializeWorkplaceAr({
   questionnaireQuestions,
   initialMood: "Stressed",
   thoughtMood: "Overloaded",
-  checkHint: "Tap the matching stress sign.",
-  summaryHeading: "Stress Signs",
+  checkHint: "Choose the answer that best describes the avatar’s stress response.",
+  summaryHeading: "Takeaways from the Introduction",
   summaryItems: [
-    "Cognitive overload from demands",
-    "Stiff shoulders & tension headaches",
-    "Quick irritability under pressure"
+    "Short-term stress can help with a manageable challenge",
+    "Prolonged stress can interfere with rest and recovery",
+    "Irritability under pressure is one possible emotional response"
   ],
   skyColor: 0xffe4e6,
   action: {
@@ -158,9 +158,8 @@ initializeWorkplaceAr({
   },
   orbs: {
     items: orbDataList,
-    hint: "Tap the 3 glowing tension orbs around the avatar.",
-    completed: "All 3 tension orbs released! Tap ✨ Orbs to reset.",
-    mood: "Relieved",
-    tappedLabel: "Released"
+    hint: "Tap a glowing orb to revisit a sign of stress.",
+    completed: "All three examples explored. Tap the progress badge to reset.",
+    mood: "Reflecting"
   }
 });

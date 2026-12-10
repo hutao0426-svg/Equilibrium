@@ -97,37 +97,37 @@ const interactiveResponses = [
 ---------------------------------------------------- */
 const questionnaireQuestions = [
   {
-    category: "Thought Pattern",
+    category: "Perceived Threat",
     dialogue: "What if everything goes wrong tomorrow?",
-    question: "Which thought pattern does this example show?",
+    question: "Which thought pattern shows the avatar reacting to a perceived threat?",
     options: [
       { text: "Planning for a likely problem", correct: false },
       { text: "Replaying a past mistake", correct: false },
       { text: "Expecting the worst (catastrophic worry)", correct: true }
     ],
-    explanation: "The avatar jumps to a worst-case outcome before knowing what will happen."
+    explanation: "The introduction explains that anxiety can arise when we think something might harm us. Here, the avatar expects a bad outcome before knowing what will happen."
   },
   {
-    category: "Physical Sign",
-    dialogue: "My chest feels tight and my heart won't slow down.",
-    question: "Which response can produce these physical sensations during anxiety?",
+    category: "Persistent Anxiety",
+    dialogue: "I still feel anxious after the situation has passed, and the worry keeps interrupting my day.",
+    question: "Which feature can distinguish a possible anxiety condition from temporary nervousness?",
     options: [
-      { text: "Fight-or-Flight Alarm", correct: true },
-      { text: "Avoidance of a social plan", correct: false },
-      { text: "Replaying a past conversation", correct: false }
+      { text: "Anxiety persists or interferes with daily life", correct: true },
+      { text: "Anxiety eases once the stressful situation ends", correct: false },
+      { text: "Nervousness appears briefly before a challenging event", correct: false }
     ],
-    explanation: "When the body responds to a perceived threat, the heart may race and muscles may tighten."
+    explanation: "Duration and effects on daily life matter. In this example, the anxiety continues after the situation and disrupts the avatar’s day."
   },
   {
-    category: "Behavior",
+    category: "Behavioral Pattern",
     dialogue: "I'd rather cancel than risk embarrassing myself.",
-    question: "What can happen if the avatar repeatedly cancels plans because of fear?",
+    question: "Which behavioral pattern would show that fear is interfering with the avatar’s social life?",
     options: [
-      { text: "Each cancellation makes the next outing easier", correct: false },
-      { text: "Brief relief can reinforce the fear", correct: true },
-      { text: "The fear shifts from the outing to a past event", correct: false }
+      { text: "Attending the outing despite feeling nervous", correct: false },
+      { text: "Repeatedly canceling plans to avoid embarrassment", correct: true },
+      { text: "Rescheduling an outing because of a conflict", correct: false }
     ],
-    explanation: "Avoidance brings quick relief but teaches the brain the situation is unsafe."
+    explanation: "Regularly missing social activities because of fear is one way anxiety can interfere with everyday life."
   }
 ];
 
@@ -178,6 +178,7 @@ const arPrimaryActionBtn = document.getElementById("arPrimaryActionBtn");
 const arPrimaryActionLabel = document.getElementById("arPrimaryActionLabel");
 const breathCircleProgress = document.getElementById("breathCircleProgress");
 const orbProgressPill = document.getElementById("orbProgressPill");
+const orbHint = document.getElementById("orbHint");
 
 /* ----------------------------------------------------
    5. AUDIO & MALE VOICE SYNTHESIS
@@ -381,9 +382,9 @@ const resetSceneLighting = () => {
    6b. SIMPLE 3D AR INTERACTIONS (WORRY ORBS & BREATHING)
 ---------------------------------------------------- */
 const orbDataList = [
-  { pos: [-0.24, 0.18, 0.22], color: 0xc084fc, label: "Racing Thoughts", reply: "Slowing down one thought at a time helps." },
-  { pos: [0.24, 0.18, 0.22], color: 0xe879f9, label: "Tight Chest", reply: "My heartbeat is starting to settle down." },
-  { pos: [0, 0.35, 0.18], color: 0xa855f7, label: "What-If Loop", reply: "Maybe things won't go as badly as I feared." }
+  { pos: [-0.24, 0.18, 0.22], color: 0xc084fc, label: "Racing Thoughts", reply: "My thoughts are racing. Noticing my feet on the ground helps me focus on where I am." },
+  { pos: [0.24, 0.18, 0.22], color: 0xe879f9, label: "Racing Heart", reply: "My heart is racing and I feel scared. Would you sit with me for a moment?" },
+  { pos: [0, 0.35, 0.18], color: 0xa855f7, label: "Worst-Case Worry", reply: "I keep imagining the worst. It helps to talk through what I know will happen and what I'm only guessing." }
 ];
 
 const updateOrbBadge = () => {
@@ -535,7 +536,7 @@ const startQuestionnaire = () => {
     renderQuestion(0);
   }
 
-  if (infoPanel) infoPanel.textContent = "Tap the matching anxiety sign.";
+    if (infoPanel) infoPanel.textContent = "Choose the answer that best fits the example from the avatar.";
 };
 
 const renderQuestion = (index) => {
@@ -556,6 +557,8 @@ const renderQuestion = (index) => {
       </span>
       <span class="question-progress">${index + 1} / ${questionnaireQuestions.length}</span>
     </div>
+
+    <p class="question-thought">“${q.dialogue}”</p>
 
     <div class="question-prompt">
       ${q.question}
@@ -643,11 +646,11 @@ const renderQuestionnaireSummary = () => {
     </div>
 
     <div class="assessment-traits">
-      <strong>Anxiety Traits Spotted:</strong>
+      <strong>Key Anxiety Concepts</strong>
       <ul>
-        <li>Catastrophic "what-if" worry</li>
-        <li>Racing heart & chest tightness</li>
-        <li>Avoiding plans out of fear</li>
+        <li>Worry about a perceived threat</li>
+        <li>Anxiety that persists after a situation ends</li>
+        <li>Avoidance that interferes with social plans</li>
       </ul>
     </div>
 
@@ -825,11 +828,11 @@ if (reviewAssessmentBtn) {
         </div>
 
         <div class="assessment-traits">
-          <strong>Anxiety Traits:</strong>
+          <strong>Key Anxiety Concepts</strong>
           <ul>
-            <li>Catastrophic "what-if" worry</li>
-            <li>Racing heart & chest tightness</li>
-            <li>Avoiding plans out of fear</li>
+            <li>Worry about a perceived threat</li>
+            <li>Anxiety that persists after a situation ends</li>
+            <li>Avoidance that interferes with social plans</li>
           </ul>
         </div>
 
@@ -977,6 +980,7 @@ const enableTouchControls = ({ camera, renderer, signal }) => {
       const orbHits = raycaster.intersectObjects(symptomOrbs, false);
       if (orbHits.length > 0) {
         const hitOrb = orbHits[0].object;
+        orbHint.hidden = true;
         hitOrb.userData.cleared = true;
         hitOrb.material.color.setHex(0x34d399);
         hitOrb.material.opacity = 0.95;
@@ -986,15 +990,15 @@ const enableTouchControls = ({ camera, renderer, signal }) => {
         animateInteractionUi(orbProgressPill, true);
         motion?.react("calm");
 
-        setDialogue(hitOrb.userData.reply, `Orb • ${hitOrb.userData.label}`, "Calmer");
+        setDialogue(hitOrb.userData.reply, `Anxiety sign • ${hitOrb.userData.label}`, "Reflecting");
         playDialogueAudio(hitOrb.userData.reply);
 
         const clearedCount = symptomOrbs.filter((o) => o.userData.cleared).length;
         if (clearedCount === symptomOrbs.length) {
           updateSceneLighting({ sky: 0xd1fae5, ground: 0x94a3b8, intensity: 1.25 });
-          if (infoPanel) infoPanel.textContent = "All 3 worry orbs calmed! Tap ✨ Orbs to reset.";
+          if (infoPanel) infoPanel.textContent = "All three examples explored. Tap the progress badge to reset.";
         } else if (infoPanel) {
-          infoPanel.textContent = `Calmed "${hitOrb.userData.label}" (${clearedCount}/3).`;
+          infoPanel.textContent = `Explored ${hitOrb.userData.label} (${clearedCount}/3).`;
         }
         return;
       }

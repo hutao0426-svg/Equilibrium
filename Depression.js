@@ -120,9 +120,9 @@ const interactiveResponses = [
 ---------------------------------------------------- */
 const questionnaireQuestions = [
   {
-    category: "Emotional Trait",
+    category: "Interest and Enjoyment",
     dialogue: "I don't feel like doing anything today.",
-    question: "If this also affects activities the avatar usually enjoys, which sign could it illustrate?",
+    question: "If the avatar no longer enjoys their usual hobbies, which sign of depression does this illustrate?",
     options: [
       { text: "Difficulty making decisions", correct: false },
       { text: "Loss of interest or pleasure (anhedonia)", correct: true },
@@ -131,37 +131,37 @@ const questionnaireQuestions = [
     explanation: "Anhedonia is a loss of interest or pleasure in activities that used to feel rewarding."
   },
   {
-    category: "Physical Trait",
+    category: "Duration of Low Mood",
     dialogue: "I'm exhausted no matter how much I sleep.",
-    question: "Which physical sign does the avatar describe?",
+    question: "Which additional detail would make this more concerning than a brief period of feeling down?",
     options: [
-      { text: "Trouble falling asleep", correct: false },
-      { text: "Changes in appetite", correct: false },
-      { text: "Persistent fatigue", correct: true }
+      { text: "Feeling low for one afternoon and then feeling better", correct: false },
+      { text: "Feeling tired after one unusually busy day", correct: false },
+      { text: "Feeling low and unmotivated for two weeks or longer", correct: true }
     ],
-    explanation: "The avatar describes low energy even after sleeping. Fatigue can occur alongside changes in sleep."
+    explanation: "The introduction distinguishes a passing low mood from low mood and loss of motivation that continue over time."
   },
   {
-    category: "Behavioral Trait",
+    category: "Behavioral Pattern",
     dialogue: "I just want to stay in bed and hide away.",
-    question: "Staying in bed and avoiding people. What pattern is this?",
+    question: "Which behavioral pattern is shown if the avatar also stops spending time with friends and family?",
     options: [
       { text: "Social Withdrawal", correct: true },
       { text: "Taking a planned break", correct: false },
       { text: "Difficulty concentrating", correct: false }
     ],
-    explanation: "Avoiding people feels safer short-term but deepens isolation."
+    explanation: "Social withdrawal means pulling away from other people, such as spending less time with friends and family."
   },
   {
-    category: "Cognitive Trait",
+    category: "Seeking Support",
     dialogue: "Everything feels completely overwhelming.",
-    question: "Which difficulty could make ordinary tasks and decisions feel overwhelming?",
+    question: "What next step does the introduction encourage if these feelings persist?",
     options: [
-      { text: "Changes in appetite", correct: false },
-      { text: "Trouble concentrating and making decisions", correct: true },
-      { text: "Feeling physically restless", correct: false }
+      { text: "Wait until the feelings become more severe", correct: false },
+      { text: "Talk to someone you trust or a health professional", correct: true },
+      { text: "Keep the feelings private until you know their cause", correct: false }
     ],
-    explanation: "Difficulty concentrating or making decisions can make familiar tasks feel harder to manage."
+    explanation: "Talking about what has been happening is a first step toward getting support."
   }
 ];
 
@@ -214,6 +214,7 @@ const arPrimaryActionBtn = document.getElementById("arPrimaryActionBtn");
 const arPrimaryActionLabel = document.getElementById("arPrimaryActionLabel");
 const sunCircleProgress = document.getElementById("sunCircleProgress");
 const orbProgressPill = document.getElementById("orbProgressPill");
+const orbHint = document.getElementById("orbHint");
 
 /* ----------------------------------------------------
    5. AUDIO PLAYBACK & MALE VOICE SYNTHESIS
@@ -442,9 +443,9 @@ const resetSceneLighting = () => {
    6b. SIMPLE 3D AR INTERACTIONS (FLOATING ORBS & SUNLIGHT)
 ---------------------------------------------------- */
 const orbDataList = [
-  { pos: [-0.24, 0.18, 0.22], color: 0x38bdf8, label: "Low Energy", reply: "Even tiny kindness helps lift this exhaustion." },
-  { pos: [0.24, 0.18, 0.22], color: 0x60a5fa, label: "Heavy Mood", reply: "Thank you for noticing without judging me." },
-  { pos: [0, 0.35, 0.18], color: 0x818cf8, label: "Feeling Alone", reply: "Having you here makes me feel less alone." }
+  { pos: [-0.24, 0.18, 0.22], color: 0x38bdf8, label: "Low Energy", reply: "Even getting up feels hard. Could you help me with one small task?" },
+  { pos: [0.24, 0.18, 0.22], color: 0x60a5fa, label: "Persistent Low Mood", reply: "I've felt down for a while. It helps when someone listens and gives me time to talk." },
+  { pos: [0, 0.35, 0.18], color: 0x818cf8, label: "Social Withdrawal", reply: "I've stopped seeing friends lately. A quiet visit would feel more manageable than a big group." }
 ];
 
 const updateOrbBadge = () => {
@@ -633,7 +634,7 @@ const startQuestionnaire = () => {
   }
 
   if (infoPanel) {
-    infoPanel.textContent = "Match each thought to the sign illustrated in this scenario.";
+    infoPanel.textContent = "Use the introduction to identify signs and choose a next step.";
   }
 };
 
@@ -685,7 +686,7 @@ const renderQuestion = (index) => {
     <div id="qFeedbackArea">
       <div id="qExplanationText"></div>
       <button id="qNextBtn">
-        ${index + 1 < questionnaireQuestions.length ? "Next Trait →" : "View Assessment Summary →"}
+        ${index + 1 < questionnaireQuestions.length ? "Next question →" : "View Assessment Summary →"}
       </button>
     </div>
   `;
@@ -765,12 +766,12 @@ const renderQuestionnaireSummary = () => {
     </div>
 
     <div class="assessment-traits">
-      <strong>Signs in this scenario</strong>
+      <strong>Takeaways from the introduction</strong>
       <ul>
-        <li><strong>Emotional:</strong> Anhedonia (loss of interest & pleasure)</li>
-        <li><strong>Physical:</strong> Persistent fatigue</li>
-        <li><strong>Behavioral:</strong> Social withdrawal</li>
-        <li><strong>Cognitive:</strong> Difficulty concentrating and making decisions</li>
+        <li>Loss of interest or pleasure in activities</li>
+        <li>Low mood and motivation that persist</li>
+        <li>Social withdrawal from friends and family</li>
+        <li>Reaching out for support</li>
       </ul>
     </div>
 
@@ -975,12 +976,12 @@ if (reviewAssessmentBtn) {
         </div>
 
         <div class="assessment-traits">
-          <strong>Key Signs Spotted:</strong>
+          <strong>Takeaways from the introduction</strong>
           <ul>
-            <li>Loss of interest or pleasure</li>
-            <li>Persistent fatigue</li>
-            <li>Withdrawing from others</li>
-            <li>Difficulty concentrating and making decisions</li>
+            <li>Loss of interest or pleasure in activities</li>
+            <li>Low mood and motivation that persist</li>
+            <li>Social withdrawal from friends and family</li>
+            <li>Reaching out for support</li>
           </ul>
         </div>
 
@@ -1133,6 +1134,7 @@ const enableTouchControls = ({ camera, renderer, signal }) => {
       const orbHits = raycaster.intersectObjects(symptomOrbs, false);
       if (orbHits.length > 0) {
         const hitOrb = orbHits[0].object;
+        orbHint.hidden = true;
         hitOrb.userData.cleared = true;
         hitOrb.material.color.setHex(0x34d399);
         hitOrb.material.opacity = 0.95;
@@ -1142,15 +1144,15 @@ const enableTouchControls = ({ camera, renderer, signal }) => {
         motion?.react("calm");
         updateOrbBadge();
 
-        setDialogue(hitOrb.userData.reply, `Orb • ${hitOrb.userData.label}`, "Eased");
+        setDialogue(hitOrb.userData.reply, `Depression sign • ${hitOrb.userData.label}`, "Reflecting");
         playDialogueAudio(hitOrb.userData.reply);
 
         const clearedCount = symptomOrbs.filter((o) => o.userData.cleared).length;
         if (clearedCount === symptomOrbs.length) {
           updateSceneLighting({ sky: 0xfef3c7, ground: 0x94a3b8, intensity: 1.3 });
-          if (infoPanel) infoPanel.textContent = "All 3 orbs eased! Tap ✨ Orbs to reset.";
+          if (infoPanel) infoPanel.textContent = "All three examples explored. Tap the progress badge to reset.";
         } else if (infoPanel) {
-          infoPanel.textContent = `Eased "${hitOrb.userData.label}" (${clearedCount}/3).`;
+          infoPanel.textContent = `Explored ${hitOrb.userData.label} (${clearedCount}/3).`;
         }
         return;
       }
