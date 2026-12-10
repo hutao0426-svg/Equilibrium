@@ -3,6 +3,7 @@
     const guideVideo = document.getElementById("guideVideo");
     const playbackStatus = document.getElementById("guidePlaybackStatus");
     const closeVideoX = document.getElementById("closeVideoX");
+    const startArBtn = document.getElementById("startArBtn");
     let opener;
 
     function showVideoError() {
@@ -10,11 +11,12 @@
     }
 
     function openVideoPrompt(event) {
-        opener = event.currentTarget;
+        opener = event?.currentTarget ?? startArBtn;
         videoModal.classList.add("open");
         closeVideoX?.focus();
         if (!guideVideo) return;
 
+        if (!event) guideVideo.muted = true;
         if (guideVideo.error) guideVideo.load();
         if (playbackStatus) playbackStatus.textContent = "";
         guideVideo.play().catch(error => {
@@ -46,6 +48,11 @@
         videoModal.addEventListener("keydown", event => {
             if (event.key === "Escape") dismissVideoPrompt();
         });
+    }
+
+    // Image marker mode reloads the page when the user exits AR.
+    if (guideVideo && performance.getEntriesByType("navigation")[0]?.type !== "reload") {
+        openVideoPrompt();
     }
 
     const helpBtn = document.getElementById("helpBtn");
