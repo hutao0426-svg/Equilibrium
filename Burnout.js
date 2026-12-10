@@ -179,6 +179,43 @@ workloadNext.addEventListener("click", () => {
   workloadQuestion.focus();
 });
 
+const cluesButton = document.getElementById("workplaceCluesBtn");
+const cluesDialog = document.getElementById("workplaceCluesDialog");
+const clueNotes = [...cluesDialog.querySelectorAll("details")];
+const clueCount = document.getElementById("clueCount");
+const clueStatus = document.getElementById("clueStatus");
+const resetCluesButton = document.getElementById("resetCluesBtn");
+const reviewedClues = new Set();
+
+function updateClueProgress() {
+  const count = reviewedClues.size;
+  clueCount.textContent = `${count}/${clueNotes.length}`;
+  clueStatus.textContent = count === clueNotes.length
+    ? "All three clues reviewed."
+    : `${count} of ${clueNotes.length} clues reviewed`;
+  resetCluesButton.disabled = count === 0;
+}
+
+function resetClues() {
+  reviewedClues.clear();
+  for (const note of clueNotes) note.open = false;
+  updateClueProgress();
+}
+
+for (const note of clueNotes) {
+  note.addEventListener("toggle", () => {
+    if (!note.open) return;
+    reviewedClues.add(note);
+    updateClueProgress();
+  });
+}
+
+cluesButton.addEventListener("click", () => cluesDialog.showModal());
+resetCluesButton.addEventListener("click", () => {
+  resetClues();
+  clueNotes[0].querySelector("summary").focus();
+});
+
 initializeWorkplaceAr({
   name: "Burnout",
   avatarPath: "./assets/models/burnout-avatar.glb",
@@ -196,17 +233,9 @@ initializeWorkplaceAr({
     "A reduced sense of effectiveness at work"
   ],
   skyColor: 0xfef3c7,
-  resetActivity: () => workloadDialog.close(),
-  orbs: {
-    skyColor: 0xf0fdf4,
-    items: [
-      { pos: [-0.24, 0.18, 0.22], color: 0xfbbf24, label: "Exhaustion", reply: thoughts[0] },
-      { pos: [0.24, 0.18, 0.22], color: 0xfb923c, label: "Mental Distance", reply: thoughts[1] },
-      { pos: [0, 0.35, 0.18], color: 0xfde68a, label: "Reduced Efficacy", reply: thoughts[2] }
-    ],
-    hint: "Tap the glowing orbs to hear examples of the three burnout dimensions.",
-    completed: "All three dimensions explored. Tap ✨ to reset the orbs.",
-    mood: "Reflective",
-    tappedLabel: "Explored"
+  resetActivity() {
+    workloadDialog.close();
+    cluesDialog.close();
+    resetClues();
   }
 });

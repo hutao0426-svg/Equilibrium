@@ -383,7 +383,7 @@ export function initializeWorkplaceAr({
     });
   }
 
-  if (orbProgressPill) {
+  if (orbs && orbProgressPill) {
     orbProgressPill.addEventListener("click", () => {
       resetSymptomOrbs();
       animateInteractionUi(orbProgressPill, true);
@@ -758,7 +758,7 @@ export function initializeWorkplaceAr({
 
     anchor.group.add(sceneModel.scene);
     anchor.group.add(avatarModel.scene);
-    createSymptomOrbs(anchor.group);
+    if (orbs) createSymptomOrbs(anchor.group);
     if (action) createUnwindRing(anchor.group);
 
     anchor.onTargetFound = () => {
@@ -863,7 +863,7 @@ export function initializeWorkplaceAr({
 
           const clearedCount = symptomOrbs.filter((o) => o.userData.cleared).length;
           if (clearedCount === symptomOrbs.length) {
-            updateSceneLighting({ sky: orbs.skyColor ?? action?.skyColor ?? skyColor, ground: 0x94a3b8, intensity: 1.25 });
+            updateSceneLighting({ sky: action.skyColor, ground: 0x94a3b8, intensity: 1.25 });
             if (infoPanel) infoPanel.textContent = orbs.completed;
           } else if (infoPanel) {
             infoPanel.textContent = `${orbs.tappedLabel} "${hitOrb.userData.label}" (${clearedCount}/${symptomOrbs.length}).`;

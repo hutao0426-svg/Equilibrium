@@ -112,23 +112,52 @@
                 <span class="ar-circle-text">Review workload</span>
             </span>
         </button>
-        <button id="orbProgressPill" class="ar-orb-badge" title="Reset the three burnout signs" aria-label="Reset burnout signs">
-            ✨ 0/3
+        <button id="workplaceCluesBtn" class="ar-orb-badge" type="button" aria-haspopup="dialog">
+            Workplace clues <span id="clueCount">0/3</span>
         </button>
     </div>
 
-    <dialog id="workloadDialog" class="video-card workload-dialog" aria-labelledby="workloadTitle">
+    <dialog id="workloadDialog" class="video-card workplace-dialog" aria-labelledby="workloadTitle">
         <div class="video-header">
             <h2 class="video-title" id="workloadTitle">Review the workload</h2>
             <form method="dialog">
                 <button class="video-close-x" aria-label="Close workload activity">×</button>
             </form>
         </div>
-        <p class="workload-context">“The client handoff is due today, the inventory report is due tomorrow, and the shared folder needs organizing. I can't do it all today.”</p>
+        <p class="workplace-dialog-copy">“The client handoff is due today, the inventory report is due tomorrow, and the shared folder needs organizing. I can't do it all today.”</p>
         <h3 id="workloadQuestion" tabindex="-1"></h3>
         <div id="workloadChoices"></div>
         <p id="workloadFeedback" role="status"></p>
         <button id="workloadNextBtn" class="video-dismiss-btn" type="button" hidden>Next</button>
+    </dialog>
+
+    <dialog id="workplaceCluesDialog" class="video-card workplace-dialog" aria-labelledby="workplaceCluesTitle">
+        <div class="video-header">
+            <h2 class="video-title" id="workplaceCluesTitle">Workplace clues</h2>
+            <form method="dialog">
+                <button class="video-close-x" aria-label="Close workplace clues">×</button>
+            </form>
+        </div>
+        <p class="workplace-dialog-copy">Open each note to see what it reveals about the avatar’s experience at work.</p>
+        <div class="workplace-clues">
+            <details>
+                <summary>Note before the shift</summary>
+                <p>“I’m already drained, and my shift hasn’t started.”</p>
+                <p><strong>Exhaustion.</strong> The avatar feels depleted before the day’s work begins.</p>
+            </details>
+            <details>
+                <summary>Draft message to a teammate</summary>
+                <p>“I used to look forward to this project. Now I just want to get through it.”</p>
+                <p><strong>Mental distance from work.</strong> The avatar feels detached from work that used to matter to them.</p>
+            </details>
+            <details>
+                <summary>Comment on a familiar task</summary>
+                <p>“I’ve written this report plenty of times. Lately I doubt I can do it well.”</p>
+                <p><strong>Reduced professional efficacy.</strong> The avatar feels less effective at work they used to handle confidently.</p>
+            </details>
+        </div>
+        <p id="clueStatus" class="workplace-dialog-copy" role="status">0 of 3 clues reviewed</p>
+        <button id="resetCluesBtn" class="video-dismiss-btn" type="button" disabled>Reset clues</button>
     </dialog>
 
     <!-- 4. Streamlined Bottom Interactive Dock -->

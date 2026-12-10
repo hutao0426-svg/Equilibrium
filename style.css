@@ -1157,18 +1157,18 @@ body[data-ar-mode] .nav-brand-title {
     color: #6ee7b7 !important;
 }
 
-.workload-dialog {
+.workplace-dialog {
     width: min(420px, calc(100% - 32px));
     max-height: calc(100% - 32px);
     color: var(--text-main);
     overflow-y: auto;
 }
 
-.workload-dialog::backdrop {
+.workplace-dialog::backdrop {
     background: rgba(15, 23, 42, 0.82);
 }
 
-.workload-context,
+.workplace-dialog-copy,
 #workloadFeedback {
     font-size: 0.85rem;
     line-height: 1.45;
@@ -1182,6 +1182,31 @@ body[data-ar-mode] .nav-brand-title {
 #workloadChoices {
     display: grid;
     gap: 6px;
+}
+
+.workplace-clues {
+    display: grid;
+    gap: 6px;
+    margin: 10px 0;
+}
+
+.workplace-clues details {
+    border: 1px solid var(--border-glass);
+    border-radius: 8px;
+    background: var(--bg-glass);
+    padding: 8px 10px;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.workplace-clues summary {
+    cursor: pointer;
+    color: var(--primary-light);
+    font-weight: 700;
+}
+
+.workplace-clues p {
+    margin: 8px 0 0;
 }
 
 /* Guide and dock details */
