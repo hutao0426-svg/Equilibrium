@@ -18,7 +18,8 @@ export function initializeWorkplaceAr({
   summaryItems,
   skyColor,
   action,
-  orbs
+  orbs,
+  resetActivity
 }) {
   let currentAudio = null;
   let currentDialogue = "";
@@ -758,7 +759,7 @@ export function initializeWorkplaceAr({
     anchor.group.add(sceneModel.scene);
     anchor.group.add(avatarModel.scene);
     createSymptomOrbs(anchor.group);
-    createUnwindRing(anchor.group);
+    if (action) createUnwindRing(anchor.group);
 
     anchor.onTargetFound = () => {
       if (tracking.mode === "surface" && allowsInteractionMotion()) {
@@ -803,7 +804,7 @@ export function initializeWorkplaceAr({
       if (
         event.target instanceof Element &&
         event.target.closest(
-          "button, input, textarea, select, a, #thoughtBubble, #dialogueCard, #impactPanel, #questionnairePanel, #topNav, #introModal, #videoModal, #arActionBar, .ar-hold-circle, .response-card, .filter-pill, #ui-panel, #responseLabArea"
+          "button, input, textarea, select, a, dialog, #thoughtBubble, #dialogueCard, #impactPanel, #questionnairePanel, #topNav, #introModal, #videoModal, #arActionBar, .ar-hold-circle, .response-card, .filter-pill, #ui-panel, #responseLabArea"
         )
       ) {
         return;
@@ -862,7 +863,7 @@ export function initializeWorkplaceAr({
 
           const clearedCount = symptomOrbs.filter((o) => o.userData.cleared).length;
           if (clearedCount === symptomOrbs.length) {
-            updateSceneLighting({ sky: action.skyColor, ground: 0x94a3b8, intensity: 1.25 });
+            updateSceneLighting({ sky: orbs.skyColor ?? action?.skyColor ?? skyColor, ground: 0x94a3b8, intensity: 1.25 });
             if (infoPanel) infoPanel.textContent = orbs.completed;
           } else if (infoPanel) {
             infoPanel.textContent = `${orbs.tappedLabel} "${hitOrb.userData.label}" (${clearedCount}/${symptomOrbs.length}).`;
@@ -996,6 +997,7 @@ export function initializeWorkplaceAr({
     if (arPrimaryActionBtn) arPrimaryActionBtn.classList.remove("holding");
     if (arPrimaryActionLabel) arPrimaryActionLabel.textContent = "Hold";
     if (arActionBar) arActionBar.style.display = "none";
+    resetActivity?.();
     if (questionnairePanel) questionnairePanel.style.display = "none";
     if (impactPanel) impactPanel.style.display = "none";
     if (responseLabArea) responseLabArea.style.display = "none";

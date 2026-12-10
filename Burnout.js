@@ -110,6 +110,75 @@ const interactiveResponses = [
   }
 ];
 
+const workloadSteps = [
+  {
+    question: "Which task can wait while you clarify the deadlines?",
+    choices: [
+      { text: "The client handoff due today", feedback: "The handoff is due first. Look for a task with more flexibility." },
+      { text: "Organizing the shared folder", feedback: "The folder has no urgent deadline. Setting it aside frees time for the handoff.", correct: true },
+      { text: "Tomorrow's inventory report", feedback: "The report still has a deadline. It makes sense to discuss help with it." }
+    ]
+  },
+  {
+    question: "What could the avatar ask their manager?",
+    choices: [
+      { text: "Can I take on another task to catch up with the team?", feedback: "Taking on more work would leave the original workload in place." },
+      { text: "Can I stay late and finish everything myself?", feedback: "Working longer leaves the same workload in place. Try an option that shares it." },
+      { text: "Can we keep today's handoff first and find someone to help with tomorrow's report?", feedback: "That makes the immediate priority clear and asks for concrete help.", correct: true }
+    ]
+  }
+];
+
+const workloadDialog = document.getElementById("workloadDialog");
+const workloadQuestion = document.getElementById("workloadQuestion");
+const workloadChoices = document.getElementById("workloadChoices");
+const workloadFeedback = document.getElementById("workloadFeedback");
+const workloadNext = document.getElementById("workloadNextBtn");
+let workloadStep = 0;
+
+function showWorkloadStep() {
+  const step = workloadSteps[workloadStep];
+  workloadQuestion.textContent = step.question;
+  workloadFeedback.textContent = "";
+  workloadNext.hidden = true;
+  workloadChoices.replaceChildren();
+
+  for (const choice of step.choices) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "q-opt-btn";
+    button.textContent = choice.text;
+    button.addEventListener("click", () => {
+      workloadFeedback.textContent = choice.feedback;
+      if (!choice.correct) return;
+
+      button.classList.add("is-correct");
+      for (const option of workloadChoices.children) option.disabled = true;
+      workloadNext.textContent = workloadStep === 0 ? "Next question" : "Back to scene";
+      workloadNext.hidden = false;
+      workloadNext.focus();
+    });
+    workloadChoices.append(button);
+  }
+}
+
+document.getElementById("reviewWorkloadBtn").addEventListener("click", () => {
+  workloadStep = 0;
+  showWorkloadStep();
+  workloadDialog.showModal();
+  workloadQuestion.focus();
+});
+
+workloadNext.addEventListener("click", () => {
+  if (workloadStep === workloadSteps.length - 1) {
+    workloadDialog.close();
+    return;
+  }
+  workloadStep++;
+  showWorkloadStep();
+  workloadQuestion.focus();
+});
+
 initializeWorkplaceAr({
   name: "Burnout",
   avatarPath: "./assets/models/burnout-avatar.glb",
@@ -127,15 +196,9 @@ initializeWorkplaceAr({
     "A reduced sense of effectiveness at work"
   ],
   skyColor: 0xfef3c7,
-  action: {
-    color: 0x34d399,
-    skyColor: 0xf0fdf4,
-    completedLabel: "Paused ✓",
-    dialogue: "That gave me a moment to think about which task I need help with.",
-    speaker: "Short Pause",
-    mood: "Reflective"
-  },
+  resetActivity: () => workloadDialog.close(),
   orbs: {
+    skyColor: 0xf0fdf4,
     items: [
       { pos: [-0.24, 0.18, 0.22], color: 0xfbbf24, label: "Exhaustion", reply: thoughts[0] },
       { pos: [0.24, 0.18, 0.22], color: 0xfb923c, label: "Mental Distance", reply: thoughts[1] },

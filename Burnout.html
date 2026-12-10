@@ -104,22 +104,32 @@
         </div>
     </section>
 
-    <!-- 3b. Floating Circular Tap-and-Hold Prompt -->
+    <!-- 3b. Scene activities -->
     <div id="arActionBar">
-        <button id="arPrimaryActionBtn" class="ar-hold-circle" title="Tap or hold for a short pause" aria-label="Start a short pause">
-            <svg class="ar-circle-svg" viewBox="0 0 80 80">
-                <circle class="ar-circle-track" cx="40" cy="40" r="35"></circle>
-                <circle class="ar-circle-progress" id="breathCircleProgress" cx="40" cy="40" r="35"></circle>
-            </svg>
-            <div class="ar-circle-inner">
-                <span class="ar-circle-icon">🌬️</span>
-                <span class="ar-circle-text" id="arPrimaryActionLabel">Hold</span>
-            </div>
+        <button id="reviewWorkloadBtn" class="ar-hold-circle" type="button" aria-haspopup="dialog">
+            <span class="ar-circle-inner">
+                <span class="ar-circle-icon" aria-hidden="true">📋</span>
+                <span class="ar-circle-text">Review workload</span>
+            </span>
         </button>
         <button id="orbProgressPill" class="ar-orb-badge" title="Reset the three burnout signs" aria-label="Reset burnout signs">
             ✨ 0/3
         </button>
     </div>
+
+    <dialog id="workloadDialog" class="video-card workload-dialog" aria-labelledby="workloadTitle">
+        <div class="video-header">
+            <h2 class="video-title" id="workloadTitle">Review the workload</h2>
+            <form method="dialog">
+                <button class="video-close-x" aria-label="Close workload activity">×</button>
+            </form>
+        </div>
+        <p class="workload-context">“The client handoff is due today, the inventory report is due tomorrow, and the shared folder needs organizing. I can't do it all today.”</p>
+        <h3 id="workloadQuestion" tabindex="-1"></h3>
+        <div id="workloadChoices"></div>
+        <p id="workloadFeedback" role="status"></p>
+        <button id="workloadNextBtn" class="video-dismiss-btn" type="button" hidden>Next</button>
+    </dialog>
 
     <!-- 4. Streamlined Bottom Interactive Dock -->
     <main id="ui-panel">
