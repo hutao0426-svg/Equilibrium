@@ -906,7 +906,7 @@ const setupAnchor = (tracking, avatarModel, sceneModel) => {
     isTargetVisible = true;
 
     if (trackingPill) trackingPill.classList.add("active");
-    if (trackingStatusText) trackingStatusText.textContent = tracking.mode === "surface" ? "Scene placed" : "Marker Active";
+    if (trackingStatusText) trackingStatusText.textContent = tracking.mode === "preview" ? "3D preview" : "Scene placed";
 
     if (!isConditionConfirmed) {
       startQuestionnaire();
@@ -915,29 +915,12 @@ const setupAnchor = (tracking, avatarModel, sceneModel) => {
     }
   };
 
-  anchor.onTargetLost = () => {
-    avatarModel.scene.visible = false;
-    sceneModel.scene.visible = false;
-    if (orbsGroup) orbsGroup.visible = false;
-    if (arActionBar) arActionBar.style.display = "none";
-    isTargetVisible = false;
-
-    if (trackingPill) trackingPill.classList.remove("active");
-    if (trackingStatusText) trackingStatusText.textContent = "Find marker";
-
-    stopDialogueAudio();
-
-    if (bubble) bubble.textContent = "Point camera at marker to continue.";
-    if (speakerLabel) speakerLabel.textContent = "System";
-    if (avatarMoodPill) avatarMoodPill.textContent = "Standby";
-    if (infoPanel) infoPanel.textContent = "Point camera at marker.";
-  };
 };
 
 /* ----------------------------------------------------
    10. TOUCH & ROTATION CONTROLS
 ---------------------------------------------------- */
-const enableTouchControls = ({ camera, renderer, mode, signal }) => {
+const enableTouchControls = ({ camera, renderer, signal }) => {
   let isDragging = false;
   let activePointerId = null;
   let previousPosition = { x: 0, y: 0 };
@@ -976,7 +959,6 @@ const enableTouchControls = ({ camera, renderer, mode, signal }) => {
 
     if (dragDistance >= DRAG_THRESHOLD && anchorGroup) {
       anchorGroup.rotation.y += deltaX * ROTATION_SPEED;
-      if (mode === "image") anchorGroup.rotation.x += deltaY * ROTATION_SPEED;
     }
 
     previousPosition = { x: event.clientX, y: event.clientY };

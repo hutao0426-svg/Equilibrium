@@ -1,4 +1,4 @@
-/* Camera and MindAR overlays */
+/* Full-screen scene */
 html,
 body {
     width: 100%;
@@ -9,7 +9,6 @@ body {
     font-family: Arial, sans-serif;
 }
 
-video:not(#guideVideo),
 canvas {
     position: fixed !important;
     top: 0;
@@ -29,16 +28,6 @@ button {
 
 button:hover {
     opacity: 0.9;
-}
-
-.mindar-container,
-.mindar-ui-overlay,
-.mindar-ui-scanning,
-.mindar-ui-loading {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
 }
 
 /* Condition themes */
@@ -815,7 +804,6 @@ body {
 }
 
 /* Tracking controls */
-.ar-image-btn,
 .ar-guide-btn {
     margin-top: 8px;
     background: rgba(var(--primary-rgb), 0.14);
@@ -823,7 +811,6 @@ body {
     color: var(--primary-light);
 }
 
-.ar-image-btn:hover,
 .ar-guide-btn:hover {
     background: rgba(var(--primary-rgb), 0.25);
 }
@@ -883,11 +870,8 @@ body {
     font-weight: 700;
 }
 
-.ar-image-layer {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
+body[data-ar-mode="preview"] canvas {
+    touch-action: none;
 }
 
 body:xr-overlay {

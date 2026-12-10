@@ -190,6 +190,41 @@ header p {
     color: var(--text-main);
 }
 
+.without-ar {
+    margin-bottom: 4rem;
+    text-align: center;
+    color: var(--text-sub);
+    font-size: 0.95rem;
+}
+
+.without-ar p a {
+    color: var(--color-depression);
+}
+
+.without-ar nav {
+    display: none;
+}
+
+.without-ar:target nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.without-ar nav a {
+    display: inline-block;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    color: var(--text-main);
+}
+
+.without-ar nav a:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
 /* Responsive Selection Menu Grid */
 .menu-grid {
     display: grid;
@@ -197,7 +232,7 @@ header p {
     gap: 2rem;
     width: 100%;
     max-width: 1200px;
-    margin-bottom: 4rem;
+    margin-bottom: 1.5rem;
 }
 
 /* Glassmorphic Card Styling */

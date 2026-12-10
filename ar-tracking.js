@@ -5,7 +5,6 @@ const initialDistance = 1.35;
 const minimumDistance = 0.65;
 const maximumDistance = 4.5;
 const distanceStep = 0.3;
-const imageHint = "Point your camera at the Depression image marker.";
 
 async function openSurfaceTracking(signal, onEnd, showPlacement) {
   if (!window.isSecureContext || !navigator.xr) {
@@ -59,7 +58,7 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
     const camera = new THREE.PerspectiveCamera();
     const placement = new THREE.Group();
     const content = new THREE.Group();
-    // The existing models place the floor 0.4 units below the image anchor.
+    // The existing models place the floor 0.4 units below the scene origin.
     content.position.y = 0.4;
     placement.add(content);
     placement.visible = false;
@@ -184,54 +183,57 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
   }
 }
 
-function openImageTracking(signal) {
-  if (!navigator.mediaDevices?.getUserMedia) {
-    throw new Error("Image tracking needs camera access on a secure connection.");
+function openPreview(signal) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x182438);
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 50);
+  const anchor = { group: new THREE.Group(), onTargetFound: null };
+  const facing = new THREE.Group();
+  facing.rotation.y = Math.PI / 2;
+  facing.add(anchor.group);
+  scene.add(facing);
+
+  function resize() {
+    const { innerWidth, innerHeight } = window;
+    camera.aspect = innerWidth / innerHeight;
+    camera.position.set(0, 0.65, camera.aspect < 0.8 ? 3.2 : 2.6);
+    camera.lookAt(0, -0.25, 0);
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight, false);
   }
 
-  const layer = document.createElement("div");
-  layer.className = "ar-image-layer";
-  document.body.prepend(layer);
-  let tracker;
-  try {
-    tracker = new window.MINDAR.IMAGE.MindARThree({
-      container: layer,
-      imageTargetSrc: "./assets/depression.mind",
-      uiLoading: "no",
-      uiScanning: "no",
-      uiError: "no"
-    });
-  } catch (error) {
-    layer.remove();
-    throw error;
-  }
+  resize();
+  window.addEventListener("resize", resize, { signal });
+  document.body.prepend(renderer.domElement);
+
   return {
-    mode: "image",
+    mode: "preview",
     signal,
-    renderer: tracker.renderer,
-    scene: tracker.scene,
-    camera: tracker.camera,
-    addAnchor: index => tracker.addAnchor(index),
-    async start() {
-      try {
-        await tracker.start();
-      } catch (error) {
-        throw new Error("The camera or image tracker could not start. Allow camera access and try again.", { cause: error });
-      }
+    renderer,
+    scene,
+    camera,
+    addAnchor: () => anchor,
+    start() {
+      anchor.onTargetFound?.();
+    },
+    resetPlacement() {
+      anchor.group.rotation.set(0, 0, 0);
     },
     async stop() {
-      tracker.renderer.setAnimationLoop(null);
-      tracker.controller?.stopProcessVideo();
-      tracker.video?.srcObject?.getTracks().forEach(track => track.stop());
-      tracker.video = null;
-      tracker.renderer.dispose();
-      layer.remove();
+      renderer.setAnimationLoop(null);
+      renderer.dispose();
+      renderer.domElement.remove();
     }
   };
 }
 
 export function bindArTracking(startApp, resetApp) {
-  const buttons = [...document.querySelectorAll("[data-ar-mode]")];
+  const preview = new URLSearchParams(location.search).get("mode") === "preview";
+  const startButton = document.getElementById("startArBtn");
   const intro = document.getElementById("introModal");
   const startStatus = document.getElementById("arStartStatus");
   const placementStatus = document.getElementById("arPlacementStatus");
@@ -241,6 +243,16 @@ export function bindArTracking(startApp, resetApp) {
   const resetButton = document.getElementById("resetViewBtn");
   const distanceControls = document.getElementById("arDistanceControls");
   let activeRun;
+
+  if (preview) {
+    document.title = document.title.replace("AR Demonstration", "3D Preview");
+    intro.querySelector(".intro-brand-caption").textContent = "Without AR";
+    startButton.textContent = "Start 3D preview";
+    exitButton.textContent = "Back to menu";
+    trackingLabel.textContent = "3D preview";
+    document.getElementById("thoughtBubble").textContent = "Start the 3D preview to explore the scene.";
+    document.getElementById("infoPanel").textContent = "Waiting for the 3D preview to start.";
+  }
 
   const showPlacement = message => {
     placementStatus.textContent = message;
@@ -258,54 +270,47 @@ export function bindArTracking(startApp, resetApp) {
     placementStatus.hidden = true;
     distanceControls.hidden = true;
     exitButton.hidden = true;
-    trackingLabel.textContent = "AR ready";
+    trackingLabel.textContent = preview ? "3D preview" : "AR ready";
     trackingPill.classList.remove("active");
     document.getElementById("videoModal").classList.remove("open");
     document.getElementById("guideVideo")?.pause();
     intro.inert = false;
     intro.classList.remove("fade-out");
-    buttons.forEach(button => { button.disabled = false; });
+    startButton.disabled = false;
     startStatus.textContent = message;
     activeRun = null;
   };
 
-  buttons.forEach(button => {
-    button.addEventListener("click", async () => {
-      if (activeRun) return;
-      const mode = button.dataset.arMode;
-      const run = { controller: new AbortController() };
-      activeRun = run;
-      const { signal } = run.controller;
-      buttons.forEach(option => { option.disabled = true; });
-      startStatus.textContent = "Starting AR and loading the scene...";
-      document.body.dataset.arMode = mode;
+  startButton.addEventListener("click", async () => {
+    if (activeRun) return;
+    const run = { controller: new AbortController() };
+    activeRun = run;
+    const { signal } = run.controller;
+    startButton.disabled = true;
+    startStatus.textContent = preview ? "Loading the 3D scene..." : "Starting AR and loading the scene...";
+    document.body.dataset.arMode = preview ? "preview" : "surface";
 
-      try {
-        run.tracking = mode === "image"
-          ? openImageTracking(signal)
-          : await openSurfaceTracking(signal, () => finish(run), showPlacement);
-        if (signal.aborted) return;
-        await startApp(run.tracking);
-        if (signal.aborted) return;
+    try {
+      run.tracking = preview
+        ? openPreview(signal)
+        : await openSurfaceTracking(signal, () => finish(run), showPlacement);
+      if (signal.aborted) return;
+      await startApp(run.tracking);
+      if (signal.aborted) return;
 
-        if (mode === "image" && trackingLabel.textContent !== "Marker Active") {
-          trackingLabel.textContent = "Find marker";
-          document.getElementById("infoPanel").textContent = imageHint;
-        }
-        resetButton.title = mode === "surface" ? "Reposition scene" : "Reset 3D scene view";
-        resetButton.setAttribute("aria-label", resetButton.title);
-        exitButton.hidden = false;
-        startStatus.textContent = "";
-        intro.inert = true;
-        intro.classList.add("fade-out");
-      } catch (error) {
-        if (signal.aborted) return;
-        console.error("Could not start AR:", error);
-        const stopping = run.tracking?.stop();
-        finish(run, error?.message || "The AR scene could not load. Try again.");
-        await stopping?.catch(stopError => console.error("Could not close AR:", stopError));
-      }
-    });
+      resetButton.title = preview ? "Reset 3D scene view" : "Reposition scene";
+      resetButton.setAttribute("aria-label", resetButton.title);
+      exitButton.hidden = false;
+      startStatus.textContent = "";
+      intro.inert = true;
+      intro.classList.add("fade-out");
+    } catch (error) {
+      if (signal.aborted) return;
+      console.error("Could not start the scene:", error);
+      const stopping = run.tracking?.stop();
+      finish(run, preview ? "The 3D preview could not load. Try again." : error?.message || "The AR scene could not load. Try again.");
+      await stopping?.catch(stopError => console.error("Could not close the scene:", stopError));
+    }
   });
 
   distanceControls.querySelectorAll("[data-distance-step]").forEach(button => {
@@ -315,11 +320,12 @@ export function bindArTracking(startApp, resetApp) {
   });
 
   exitButton.addEventListener("click", () => {
-    if (activeRun?.tracking?.mode === "image") {
-      // Reloading also releases MindAR's camera, worker, and window listeners.
-      window.location.reload();
-    } else {
-      activeRun?.tracking?.stop().catch(error => console.error("Could not exit AR:", error));
+    const run = activeRun;
+    if (!run?.tracking) return;
+    run.tracking.stop().catch(error => console.error("Could not close the scene:", error));
+    if (preview) {
+      finish(run);
+      location.assign("index.html#without-ar");
     }
   });
 

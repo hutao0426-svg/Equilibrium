@@ -50,7 +50,6 @@
         });
     }
 
-    // Image marker mode reloads the page when the user exits AR.
     if (guideVideo && performance.getEntriesByType("navigation")[0]?.type !== "reload") {
         openVideoPrompt();
     }

@@ -8,8 +8,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 
-    <!-- Image tracking library for the optional marker mode -->
-    <script src="./libs/mindar/mindar-image-three.prod.js"></script>
     <script src="ar-ui.js" defer></script>
     <script type="module" src="Depression.js"></script>
 </head>
@@ -24,14 +22,13 @@
             </div>
             <h2>Depression Awareness</h2>
             <p>
-                Observe behavioral signs and test supportive responses in Web AR.
+                Observe behavioral signs and test supportive responses.
             </p>
             <ul>
                 <li><strong>Step 1:</strong> Quick trait check (3–4 taps)</li>
                 <li><strong>Step 2:</strong> Try responses & see impact</li>
             </ul>
             <button class="dismiss-btn" id="startArBtn" type="button" data-ar-mode="surface">Start surface tracking</button>
-            <button class="dismiss-btn ar-image-btn" type="button" data-ar-mode="image">Use image marker</button>
             <button class="dismiss-btn ar-guide-btn" id="introGuideBtn" type="button">Watch introduction</button>
             <p id="arStartStatus" class="ar-start-status" role="status"></p>
         </div>
