@@ -45,40 +45,6 @@ const dialogueAudioMap = {
 ---------------------------------------------------- */
 const interactiveResponses = [
   {
-    id: "listen_comfort",
-    category: "support",
-    title: "Listen & Comfort",
-    icon: "💚",
-    badge: "Support",
-    badgeClass: "badge-support",
-    styleClass: "style-support",
-    userQuote: "I'm here. You don't have to pretend.",
-    avatarReply: "Thank you... It feels like a weight lifted knowing I don't have to pretend.",
-    audioFile: "./assets/audio/response1.mp3",
-    safetyScore: 95,
-    pressureScore: 8,
-    moodStatus: "Relieved",
-    impactBody: "Listening without trying to fix builds safety and relief.",
-    lighting: { sky: 0xffedd5, ground: 0x94a3b8, intensity: 1.25 }
-  },
-  {
-    id: "micro_step",
-    category: "action",
-    title: "Tiny Step",
-    icon: "🌱",
-    badge: "Helpful",
-    badgeClass: "badge-action",
-    styleClass: "style-action",
-    userQuote: "Want to open the window for fresh air?",
-    avatarReply: "Opening the window sounds nice... That feels like something I can actually manage.",
-    audioFile: "./assets/audio/response3.mp3",
-    safetyScore: 88,
-    pressureScore: 18,
-    moodStatus: "Encouraged",
-    impactBody: "One tiny doable step avoids overwhelm.",
-    lighting: { sky: 0xfef9c3, ground: 0xa8a29e, intensity: 1.25 }
-  },
-  {
     id: "forced_positivity",
     category: "pitfall",
     title: "Forced Positivity",
@@ -96,6 +62,23 @@ const interactiveResponses = [
     lighting: { sky: 0x94a3b8, ground: 0x475569, intensity: 0.75 }
   },
   {
+    id: "micro_step",
+    category: "action",
+    title: "Offer Company",
+    icon: "🌱",
+    badge: "Helpful",
+    badgeClass: "badge-action",
+    styleClass: "style-action",
+    userQuote: "Would you like me to sit with you for a while? We can just be quiet.",
+    avatarReply: "I would really like that. Having someone nearby without expectations feels comforting.",
+    audioFile: "./assets/audio/response2.mp3",
+    safetyScore: 88,
+    pressureScore: 18,
+    moodStatus: "Encouraged",
+    impactBody: "Offering quiet company gives them a choice and takes the pressure off talking or doing something.",
+    lighting: { sky: 0xfef9c3, ground: 0xa8a29e, intensity: 1.25 }
+  },
+  {
     id: "harsh_push",
     category: "pitfall",
     title: "Harsh Push",
@@ -111,6 +94,23 @@ const interactiveResponses = [
     moodStatus: "Shut Down",
     impactBody: "Blaming someone deepens shame and isolation.",
     lighting: { sky: 0x334155, ground: 0x1e293b, intensity: 0.5 }
+  },
+  {
+    id: "listen_comfort",
+    category: "support",
+    title: "Listen & Comfort",
+    icon: "💚",
+    badge: "Support",
+    badgeClass: "badge-support",
+    styleClass: "style-support",
+    userQuote: "I'm here. You don't have to pretend.",
+    avatarReply: "Thank you... It feels like a weight lifted knowing I don't have to pretend.",
+    audioFile: "./assets/audio/response1.mp3",
+    safetyScore: 95,
+    pressureScore: 8,
+    moodStatus: "Relieved",
+    impactBody: "Listening without trying to fix builds safety and relief.",
+    lighting: { sky: 0xffedd5, ground: 0x94a3b8, intensity: 1.25 }
   }
 ];
 
@@ -122,24 +122,24 @@ const questionnaireQuestions = [
   {
     category: "Emotional Trait",
     dialogue: "I don't feel like doing anything today.",
-    question: "No motivation or pleasure in daily life. Which trait is this?",
+    question: "If this also affects activities the avatar usually enjoys, which sign could it illustrate?",
     options: [
-      { text: "Anhedonia (Loss of Interest)", correct: true },
-      { text: "Temporary Laziness", correct: false },
-      { text: "Simple Boredom", correct: false }
+      { text: "Difficulty making decisions", correct: false },
+      { text: "Loss of interest or pleasure (anhedonia)", correct: true },
+      { text: "Feeling restless", correct: false }
     ],
-    explanation: "Anhedonia is a core symptom of depression where brain reward pathways dull, not laziness."
+    explanation: "Anhedonia is a loss of interest or pleasure in activities that used to feel rewarding."
   },
   {
     category: "Physical Trait",
     dialogue: "I'm exhausted no matter how much I sleep.",
-    question: "Constant exhaustion even after sleeping. What is happening?",
+    question: "Which physical sign does the avatar describe?",
     options: [
-      { text: "Depressive Fatigue & Poor Sleep", correct: true },
-      { text: "Normal Post-Workout Tiredness", correct: false },
-      { text: "Mild Caffeine Crash", correct: false }
+      { text: "Trouble falling asleep", correct: false },
+      { text: "Changes in appetite", correct: false },
+      { text: "Persistent fatigue", correct: true }
     ],
-    explanation: "Depression disrupts deep sleep cycles, leaving the body exhausted."
+    explanation: "The avatar describes low energy even after sleeping. Fatigue can occur alongside changes in sleep."
   },
   {
     category: "Behavioral Trait",
@@ -147,21 +147,21 @@ const questionnaireQuestions = [
     question: "Staying in bed and avoiding people. What pattern is this?",
     options: [
       { text: "Social Withdrawal", correct: true },
-      { text: "Healthy Alone Time", correct: false },
-      { text: "Weekend Relaxation", correct: false }
+      { text: "Taking a planned break", correct: false },
+      { text: "Difficulty concentrating", correct: false }
     ],
     explanation: "Avoiding people feels safer short-term but deepens isolation."
   },
   {
     category: "Cognitive Trait",
     dialogue: "Everything feels completely overwhelming.",
-    question: "Even small daily tasks feel impossible. Why?",
+    question: "Which difficulty could make ordinary tasks and decisions feel overwhelming?",
     options: [
-      { text: "Cognitive Overload", correct: true },
-      { text: "Poor Time Management", correct: false },
-      { text: "Lack of Ambition", correct: false }
+      { text: "Changes in appetite", correct: false },
+      { text: "Trouble concentrating and making decisions", correct: true },
+      { text: "Feeling physically restless", correct: false }
     ],
-    explanation: "Depression drains mental focus, making simple decisions feel huge."
+    explanation: "Difficulty concentrating or making decisions can make familiar tasks feel harder to manage."
   }
 ];
 
@@ -170,6 +170,7 @@ const questionnaireQuestions = [
 ---------------------------------------------------- */
 let currentAudio = null;
 let currentDialogue = "";
+let labThought = thoughts[0];
 let currentResponseObj = null;
 let isAudioMuted = false;
 let currentCategoryFilter = "all";
@@ -392,11 +393,12 @@ const generateRandomThought = () => {
   stopDialogueAudio();
   resetSceneLighting();
 
-  const thought = thoughts[Math.floor(Math.random() * thoughts.length)];
-  setDialogue(thought, "Avatar Thought", "Struggling");
-  playDialogueAudio(thought);
+  labThought = thoughts[Math.floor(Math.random() * thoughts.length)];
+  setDialogue(labThought, "Avatar Thought", "Struggling");
+  playDialogueAudio(labThought);
   motion?.react("thought");
 
+  if (questionnairePanel) questionnairePanel.style.display = "none";
   if (impactPanel) impactPanel.style.display = "none";
   if (responseLabArea) responseLabArea.style.display = "block";
   if (choices) choices.style.display = "flex";
@@ -623,6 +625,7 @@ const startQuestionnaire = () => {
 
   currentQuestionIndex = 0;
   userScore = 0;
+  labThought = thoughts[0];
 
   if (questionnairePanel) {
     questionnairePanel.style.display = "block";
@@ -630,7 +633,7 @@ const startQuestionnaire = () => {
   }
 
   if (infoPanel) {
-    infoPanel.textContent = "Identify diagnostic traits to evaluate the avatar's condition.";
+    infoPanel.textContent = "Match each thought to the sign illustrated in this scenario.";
   }
 };
 
@@ -682,7 +685,7 @@ const renderQuestion = (index) => {
     <div id="qFeedbackArea">
       <div id="qExplanationText"></div>
       <button id="qNextBtn">
-        ${index + 1 < questionnaireQuestions.length ? "Next Diagnostic Trait →" : "View Assessment Summary →"}
+        ${index + 1 < questionnaireQuestions.length ? "Next Trait →" : "View Assessment Summary →"}
       </button>
     </div>
   `;
@@ -731,7 +734,7 @@ const handleQuestionChoice = (qIndex, selectedIndex, optButtons) => {
 
   if (feedbackArea && explanationText) {
     explanationText.innerHTML = `
-      <strong class="question-feedback-label${isCorrect ? " is-correct" : ""}">${isCorrect ? "✓ Correct Diagnostic Identification!" : "ℹ Clinical Evaluation:"}</strong>
+      <strong class="question-feedback-label${isCorrect ? " is-correct" : ""}">${isCorrect ? "✓ Correct!" : "ℹ Note:"}</strong>
       <p class="question-explanation">${q.explanation}</p>
     `;
     feedbackArea.style.display = "block";
@@ -757,17 +760,17 @@ const renderQuestionnaireSummary = () => {
     </div>
 
     <div class="assessment-confirmation">
-      <h3>✓ Condition Confirmed</h3>
-      <p>Major Depressive Disorder (Depression)</p>
+      <h3>Depression Scenario</h3>
+      <p>You explored signs the fictional avatar is experiencing.</p>
     </div>
 
     <div class="assessment-traits">
-      <strong>Confirmed Clinical Pillars:</strong>
+      <strong>Signs in this scenario</strong>
       <ul>
         <li><strong>Emotional:</strong> Anhedonia (loss of interest & pleasure)</li>
-        <li><strong>Physical:</strong> Disrupted sleep architecture & chronic fatigue</li>
-        <li><strong>Behavioral:</strong> Social withdrawal & bed isolation</li>
-        <li><strong>Cognitive:</strong> Task overload & executive dysfunction</li>
+        <li><strong>Physical:</strong> Persistent fatigue</li>
+        <li><strong>Behavioral:</strong> Social withdrawal</li>
+        <li><strong>Cognitive:</strong> Difficulty concentrating and making decisions</li>
       </ul>
     </div>
 
@@ -804,11 +807,7 @@ const activateResponseLab = () => {
   if (choices) choices.style.display = "flex";
   if (nextThoughtBtnQuick) nextThoughtBtnQuick.style.display = "inline-flex";
 
-  setDialogue(
-    "Tap a reply to see how it affects them:",
-    "Response Lab",
-    "Ready"
-  );
+  setDialogue(labThought, "Avatar Thought", "Struggling");
 
   renderResponseChoices();
 
@@ -827,11 +826,7 @@ const renderResponseChoices = () => {
   choices.innerHTML = filtered
     .map(
       (resp) => `
-      <div class="response-card ${resp.styleClass}" data-id="${resp.id}">
-        <div class="card-header-row">
-          <span class="card-title">${resp.icon} ${resp.title}</span>
-          <span class="card-badge ${resp.badgeClass}">${resp.badge}</span>
-        </div>
+      <div class="response-card" data-id="${resp.id}">
         <div class="card-quote">"${resp.userQuote}"</div>
       </div>
     `
@@ -944,11 +939,7 @@ if (returnBtn) {
     if (responseLabArea) responseLabArea.style.display = "block";
     if (choices) choices.style.display = "flex";
 
-    setDialogue(
-      "Tap another reply to compare:",
-      "Response Lab",
-      "Ready"
-    );
+    setDialogue(labThought, "Avatar Thought", "Struggling");
 
     if (infoPanel) {
       infoPanel.textContent = "Tap any card below.";
@@ -978,7 +969,7 @@ if (reviewAssessmentBtn) {
       questionnairePanel.innerHTML = `
         <div class="assessment-heading">
           <span class="assessment-status">
-            CLINICAL FINDINGS
+            TRAIT SUMMARY
           </span>
           <button id="closeReviewBtn">×</button>
         </div>
@@ -986,10 +977,10 @@ if (reviewAssessmentBtn) {
         <div class="assessment-traits">
           <strong>Key Signs Spotted:</strong>
           <ul>
-            <li>Loss of interest & low mood</li>
-            <li>Poor sleep & exhaustion</li>
+            <li>Loss of interest or pleasure</li>
+            <li>Persistent fatigue</li>
             <li>Withdrawing from others</li>
-            <li>Daily tasks feel overwhelming</li>
+            <li>Difficulty concentrating and making decisions</li>
           </ul>
         </div>
 

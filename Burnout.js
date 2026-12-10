@@ -13,9 +13,9 @@ const questionnaireQuestions = [
     dialogue: thoughts[0],
     question: "Which dimension of burnout is most visible in this thought?",
     options: [
-      { text: "Exhaustion", correct: true },
       { text: "Mental distance from work", correct: false },
-      { text: "Reduced professional efficacy", correct: false }
+      { text: "Reduced professional efficacy", correct: false },
+      { text: "Exhaustion", correct: true }
     ],
     explanation: "Feeling depleted before the workday begins illustrates the exhaustion dimension."
   },
@@ -35,15 +35,31 @@ const questionnaireQuestions = [
     dialogue: thoughts[2],
     question: "Which dimension best matches the avatar's sense of no longer being effective?",
     options: [
+      { text: "Reduced professional efficacy", correct: true },
       { text: "Mental distance from work", correct: false },
-      { text: "Exhaustion", correct: false },
-      { text: "Reduced professional efficacy", correct: true }
+      { text: "Exhaustion", correct: false }
     ],
     explanation: "Feeling less capable at work illustrates reduced professional efficacy."
   }
 ];
 
 const interactiveResponses = [
+  {
+    id: "minimize-the-problem",
+    category: "pitfall",
+    title: "Minimize the Problem",
+    icon: "⚠️",
+    badge: "Unhelpful",
+    badgeClass: "badge-pitfall",
+    styleClass: "style-pitfall",
+    userQuote: "Everyone gets tired at work. You'll be fine after the weekend.",
+    avatarReply: "I've felt this way for weeks. I guess I shouldn't bring it up again.",
+    safetyScore: 23,
+    pressureScore: 76,
+    moodStatus: "Dismissed",
+    impactBody: "Brushing off a pattern of exhaustion can make it harder for someone to raise the issue again.",
+    lighting: { sky: 0x94a3b8, ground: 0x475569, intensity: 0.75 }
+  },
   {
     id: "listen-and-validate",
     category: "support",
@@ -68,29 +84,13 @@ const interactiveResponses = [
     badge: "Helpful",
     badgeClass: "badge-action",
     styleClass: "style-action",
-    userQuote: "Would it help to work out what can wait or be reassigned?",
+    userQuote: "Would it help to list what can wait and bring those priorities to our manager?",
     avatarReply: "Yes. It would help to have a clear priority and a realistic deadline.",
     safetyScore: 92,
     pressureScore: 14,
     moodStatus: "Supported",
     impactBody: "Revisiting priorities creates a chance to address the workload behind the strain.",
     lighting: { sky: 0xf0fdf4, ground: 0x94a3b8, intensity: 1.25 }
-  },
-  {
-    id: "minimize-the-problem",
-    category: "pitfall",
-    title: "Minimize the Problem",
-    icon: "⚠️",
-    badge: "Unhelpful",
-    badgeClass: "badge-pitfall",
-    styleClass: "style-pitfall",
-    userQuote: "Everyone gets tired at work. You'll be fine after the weekend.",
-    avatarReply: "I've felt this way for weeks. I guess I shouldn't bring it up again.",
-    safetyScore: 23,
-    pressureScore: 76,
-    moodStatus: "Dismissed",
-    impactBody: "Brushing off a pattern of exhaustion can make it harder for someone to raise the issue again.",
-    lighting: { sky: 0x94a3b8, ground: 0x475569, intensity: 0.75 }
   },
   {
     id: "add-pressure",
@@ -126,7 +126,6 @@ initializeWorkplaceAr({
     "Mental distance or cynicism about work",
     "A reduced sense of effectiveness at work"
   ],
-  labPrompt: "Choose what you'd say to a colleague experiencing burnout:",
   skyColor: 0xfef3c7,
   action: {
     color: 0x34d399,

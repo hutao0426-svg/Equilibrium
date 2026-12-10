@@ -23,6 +23,23 @@ const dialogueAudioMap = {
 ---------------------------------------------------- */
 const interactiveResponses = [
   {
+    id: "feed_spiral",
+    reaction: "startle",
+    category: "pitfall",
+    title: "Feed the Worry",
+    icon: "❄️",
+    badge: "Harmful",
+    badgeClass: "badge-danger",
+    styleClass: "style-danger",
+    userQuote: "What if it really does go badly?",
+    avatarReply: "Wait, really?! Now I'm even more terrified it will go wrong.",
+    safetyScore: 10,
+    pressureScore: 95,
+    moodStatus: "Spiraling",
+    impactBody: "Echoing worst-case fears fuels the anxiety spiral.",
+    lighting: { sky: 0x475569, ground: 0x1e293b, intensity: 0.55 }
+  },
+  {
     id: "calm_presence",
     reaction: "calm",
     category: "support",
@@ -31,30 +48,13 @@ const interactiveResponses = [
     badge: "Support",
     badgeClass: "badge-support",
     styleClass: "style-support",
-    userQuote: "I'm here. Take one slow breath.",
+    userQuote: "I'm here with you. Would you like to take a slow breath together?",
     avatarReply: "Thanks... Having you steady beside me helps me slow down.",
     safetyScore: 95,
     pressureScore: 10,
     moodStatus: "Calmer",
-    impactBody: "A calm voice helps settle a racing mind.",
+    impactBody: "A steady presence can help someone feel supported while they catch their breath.",
     lighting: { sky: 0xf3e8ff, ground: 0x94a3b8, intensity: 1.25 }
-  },
-  {
-    id: "grounding_step",
-    reaction: "ground",
-    category: "action",
-    title: "Ground Together",
-    icon: "🌱",
-    badge: "Helpful",
-    badgeClass: "badge-action",
-    styleClass: "style-action",
-    userQuote: "Name 3 things you can see right now.",
-    avatarReply: "Okay... The desk, the window, and the lamp. My head feels clearer.",
-    safetyScore: 92,
-    pressureScore: 15,
-    moodStatus: "Grounded",
-    impactBody: "Grounding pulls focus away from scary thoughts.",
-    lighting: { sky: 0xfef9c3, ground: 0xa8a29e, intensity: 1.25 }
   },
   {
     id: "dismiss_panic",
@@ -74,21 +74,21 @@ const interactiveResponses = [
     lighting: { sky: 0x94a3b8, ground: 0x475569, intensity: 0.75 }
   },
   {
-    id: "feed_spiral",
-    reaction: "startle",
-    category: "pitfall",
-    title: "Feed the Worry",
-    icon: "❄️",
-    badge: "Harmful",
-    badgeClass: "badge-danger",
-    styleClass: "style-danger",
-    userQuote: "What if it really does go badly?",
-    avatarReply: "Wait, really?! Now I'm even more terrified it will go wrong.",
-    safetyScore: 10,
-    pressureScore: 95,
-    moodStatus: "Spiraling",
-    impactBody: "Echoing worst-case fears fuels the anxiety spiral.",
-    lighting: { sky: 0x475569, ground: 0x1e293b, intensity: 0.55 }
+    id: "grounding_step",
+    reaction: "ground",
+    category: "action",
+    title: "Ground Together",
+    icon: "🌱",
+    badge: "Helpful",
+    badgeClass: "badge-action",
+    styleClass: "style-action",
+    userQuote: "Want to look around the park with me and name three things you can see?",
+    avatarReply: "I can see the path, the bench, and the trees. It's a little easier to focus on what's around me now.",
+    safetyScore: 92,
+    pressureScore: 15,
+    moodStatus: "Grounded",
+    impactBody: "Noticing what is around you can bring attention back to the present moment.",
+    lighting: { sky: 0xfef9c3, ground: 0xa8a29e, intensity: 1.25 }
   }
 ];
 
@@ -99,33 +99,33 @@ const questionnaireQuestions = [
   {
     category: "Thought Pattern",
     dialogue: "What if everything goes wrong tomorrow?",
-    question: "Constant 'what-if' worry. Which sign is this?",
+    question: "Which thought pattern does this example show?",
     options: [
-      { text: "Catastrophic Worry", correct: true },
-      { text: "Normal Daily Planning", correct: false },
-      { text: "Simple Boredom", correct: false }
+      { text: "Planning for a likely problem", correct: false },
+      { text: "Replaying a past mistake", correct: false },
+      { text: "Expecting the worst (catastrophic worry)", correct: true }
     ],
-    explanation: "Anxiety traps the mind in worst-case loops even without real danger."
+    explanation: "The avatar jumps to a worst-case outcome before knowing what will happen."
   },
   {
     category: "Physical Sign",
     dialogue: "My chest feels tight and my heart won't slow down.",
-    question: "Racing heart with no real threat. What triggers it?",
+    question: "Which response can produce these physical sensations during anxiety?",
     options: [
       { text: "Fight-or-Flight Alarm", correct: true },
-      { text: "Good Exercise Warmup", correct: false },
-      { text: "Lack of Motivation", correct: false }
+      { text: "Avoidance of a social plan", correct: false },
+      { text: "Replaying a past conversation", correct: false }
     ],
-    explanation: "An overactive threat alarm releases adrenaline, tightening the body."
+    explanation: "When the body responds to a perceived threat, the heart may race and muscles may tighten."
   },
   {
     category: "Behavior",
     dialogue: "I'd rather cancel than risk embarrassing myself.",
-    question: "Avoiding plans to dodge fear. What happens long-term?",
+    question: "What can happen if the avatar repeatedly cancels plans because of fear?",
     options: [
-      { text: "Avoidance Strengthens Fear", correct: true },
-      { text: "Fear Disappears Forever", correct: false },
-      { text: "Instant Confidence Boost", correct: false }
+      { text: "Each cancellation makes the next outing easier", correct: false },
+      { text: "Brief relief can reinforce the fear", correct: true },
+      { text: "The fear shifts from the outing to a past event", correct: false }
     ],
     explanation: "Avoidance brings quick relief but teaches the brain the situation is unsafe."
   }
@@ -136,6 +136,7 @@ const questionnaireQuestions = [
 ---------------------------------------------------- */
 let currentAudio = null;
 let currentDialogue = "";
+let labThought = thoughts[0];
 let currentResponseObj = null;
 let isAudioMuted = false;
 let currentCategoryFilter = "all";
@@ -337,11 +338,12 @@ const generateRandomThought = () => {
   stopDialogueAudio();
   resetSceneLighting();
 
-  const thought = thoughts[Math.floor(Math.random() * thoughts.length)];
-  setDialogue(thought, "Avatar Thought", "Worried");
+  labThought = thoughts[Math.floor(Math.random() * thoughts.length)];
+  setDialogue(labThought, "Avatar Thought", "Worried");
   motion?.react("thought");
-  playDialogueAudio(thought);
+  playDialogueAudio(labThought);
 
+  if (questionnairePanel) questionnairePanel.style.display = "none";
   if (impactPanel) impactPanel.style.display = "none";
   if (responseLabArea) responseLabArea.style.display = "block";
   if (choices) choices.style.display = "flex";
@@ -526,6 +528,7 @@ const startQuestionnaire = () => {
 
   currentQuestionIndex = 0;
   userScore = 0;
+  labThought = thoughts[0];
 
   if (questionnairePanel) {
     questionnairePanel.style.display = "block";
@@ -678,11 +681,7 @@ const activateResponseLab = () => {
   if (choices) choices.style.display = "flex";
   if (nextThoughtBtnQuick) nextThoughtBtnQuick.style.display = "inline-flex";
 
-  setDialogue(
-    "Tap a reply to see how it affects anxiety:",
-    "Response Lab",
-    "Ready"
-  );
+  setDialogue(labThought, "Avatar Thought", "Worried");
 
   renderResponseChoices();
 
@@ -699,11 +698,7 @@ const renderResponseChoices = () => {
   choices.innerHTML = filtered
     .map(
       (resp) => `
-      <div class="response-card ${resp.styleClass}" data-id="${resp.id}">
-        <div class="card-header-row">
-          <span class="card-title">${resp.icon} ${resp.title}</span>
-          <span class="card-badge ${resp.badgeClass}">${resp.badge}</span>
-        </div>
+      <div class="response-card" data-id="${resp.id}">
         <div class="card-quote">"${resp.userQuote}"</div>
       </div>
     `
@@ -798,7 +793,7 @@ if (returnBtn) {
     if (responseLabArea) responseLabArea.style.display = "block";
     if (choices) choices.style.display = "flex";
 
-    setDialogue("Pick another reply to compare:", "Response Lab", "Ready");
+    setDialogue(labThought, "Avatar Thought", "Worried");
     animateInteractionUi(choices);
     if (infoPanel) infoPanel.textContent = "Select a card to test.";
   });

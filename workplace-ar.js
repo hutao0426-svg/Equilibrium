@@ -16,13 +16,13 @@ export function initializeWorkplaceAr({
   checkHint,
   summaryHeading,
   summaryItems,
-  labPrompt,
   skyColor,
   action,
   orbs
 }) {
   let currentAudio = null;
   let currentDialogue = "";
+  let labThought = thoughts[0];
   let currentResponseObj = null;
   let isAudioMuted = false;
   let currentCategoryFilter = "all";
@@ -224,11 +224,12 @@ export function initializeWorkplaceAr({
     stopDialogueAudio();
     resetSceneLighting();
 
-    const thought = thoughts[Math.floor(Math.random() * thoughts.length)];
-    setDialogue(thought, "Avatar Thought", thoughtMood);
-    playDialogueAudio(thought);
+    labThought = thoughts[Math.floor(Math.random() * thoughts.length)];
+    setDialogue(labThought, "Avatar Thought", thoughtMood);
+    playDialogueAudio(labThought);
     motion?.react("thought");
 
+    if (questionnairePanel) questionnairePanel.style.display = "none";
     if (impactPanel) impactPanel.style.display = "none";
     if (responseLabArea) responseLabArea.style.display = "block";
     if (choices) choices.style.display = "flex";
@@ -404,6 +405,7 @@ export function initializeWorkplaceAr({
 
     currentQuestionIndex = 0;
     userScore = 0;
+    labThought = thoughts[0];
 
     if (questionnairePanel) {
       questionnairePanel.style.display = "block";
@@ -554,11 +556,7 @@ export function initializeWorkplaceAr({
     if (choices) choices.style.display = "flex";
     if (nextThoughtBtnQuick) nextThoughtBtnQuick.style.display = "inline-flex";
 
-    setDialogue(
-      labPrompt,
-      "Response Lab",
-      "Ready"
-    );
+    setDialogue(labThought, "Avatar Thought", thoughtMood);
 
     renderResponseChoices();
 
@@ -575,11 +573,7 @@ export function initializeWorkplaceAr({
     choices.innerHTML = filtered
       .map(
         (resp) => `
-        <div class="response-card ${resp.styleClass}" data-id="${resp.id}">
-          <div class="card-header-row">
-            <span class="card-title">${resp.icon} ${resp.title}</span>
-            <span class="card-badge ${resp.badgeClass}">${resp.badge}</span>
-          </div>
+        <div class="response-card" data-id="${resp.id}">
           <div class="card-quote">"${resp.userQuote}"</div>
         </div>
       `
@@ -674,7 +668,7 @@ export function initializeWorkplaceAr({
       if (responseLabArea) responseLabArea.style.display = "block";
       if (choices) choices.style.display = "flex";
 
-      setDialogue("Pick another reply to compare:", "Response Lab", "Ready");
+      setDialogue(labThought, "Avatar Thought", thoughtMood);
       if (infoPanel) infoPanel.textContent = "Select a card to test.";
     });
   }

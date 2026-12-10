@@ -20,22 +20,6 @@ const dialogueAudioMap = {
 ---------------------------------------------------- */
 const interactiveResponses = [
   {
-    id: "ease_load",
-    category: "support",
-    title: "Share the Load",
-    icon: "💚",
-    badge: "Support",
-    badgeClass: "badge-support",
-    styleClass: "style-support",
-    userQuote: "Let me help take one task off your plate.",
-    avatarReply: "Really? Just sharing the load feels like a huge relief.",
-    safetyScore: 95,
-    pressureScore: 12,
-    moodStatus: "Relieved",
-    impactBody: "Practical help reduces stress fast.",
-    lighting: { sky: 0xffe4e6, ground: 0x94a3b8, intensity: 1.25 }
-  },
-  {
     id: "reset_break",
     category: "action",
     title: "Quick Break",
@@ -43,12 +27,12 @@ const interactiveResponses = [
     badge: "Helpful",
     badgeClass: "badge-action",
     styleClass: "style-action",
-    userQuote: "Let's pause 2 minutes and stretch.",
+    userQuote: "Would a two-minute break from the desk help? We could stretch our shoulders.",
     avatarReply: "Okay... I didn't even notice how tense my shoulders were.",
     safetyScore: 89,
     pressureScore: 16,
     moodStatus: "Unwinding",
-    impactBody: "A short pause tells the body it can relax.",
+    impactBody: "A short break can help someone notice and release some of the tension they are carrying.",
     lighting: { sky: 0xfef9c3, ground: 0xa8a29e, intensity: 1.25 }
   },
   {
@@ -68,6 +52,22 @@ const interactiveResponses = [
     lighting: { sky: 0x94a3b8, ground: 0x475569, intensity: 0.75 }
   },
   {
+    id: "ease_load",
+    category: "support",
+    title: "Share the Load",
+    icon: "💚",
+    badge: "Support",
+    badgeClass: "badge-support",
+    styleClass: "style-support",
+    userQuote: "Let me help take one task off your plate.",
+    avatarReply: "Really? Just sharing the load feels like a huge relief.",
+    safetyScore: 95,
+    pressureScore: 12,
+    moodStatus: "Relieved",
+    impactBody: "Offering to take one task can reduce the immediate workload.",
+    lighting: { sky: 0xffe4e6, ground: 0x94a3b8, intensity: 1.25 }
+  },
+  {
     id: "add_pressure",
     category: "pitfall",
     title: "Rush Harder",
@@ -80,7 +80,7 @@ const interactiveResponses = [
     safetyScore: 8,
     pressureScore: 96,
     moodStatus: "Overloaded",
-    impactBody: "Adding urgency causes mental freeze and burnout.",
+    impactBody: "Adding urgency can make it harder to focus when someone already feels overloaded.",
     lighting: { sky: 0x475569, ground: 0x1e293b, intensity: 0.55 }
   }
 ];
@@ -94,33 +94,33 @@ const questionnaireQuestions = [
     dialogue: "My deadlines keep piling up and I can't keep up.",
     question: "Too many demands at once. Which sign is this?",
     options: [
-      { text: "Cognitive Overload", correct: true },
-      { text: "Pure Laziness", correct: false },
-      { text: "Good Time Management", correct: false }
+      { text: "Physical muscle tension", correct: false },
+      { text: "Cognitive overload", correct: true },
+      { text: "Irritability", correct: false }
     ],
     explanation: "When demands outpace time and energy, focus breaks down fast."
   },
   {
     category: "Physical Sign",
     dialogue: "My shoulders are stiff and I've had a headache all day.",
-    question: "Tight shoulders and tension headaches. What causes this?",
+    question: "Which possible physical sign of stress is illustrated here?",
     options: [
-      { text: "Stress Muscle Tension", correct: true },
-      { text: "Deep Relaxation", correct: false },
-      { text: "Too Much Rest", correct: false }
+      { text: "Muscle tension", correct: true },
+      { text: "Changes in appetite", correct: false },
+      { text: "Difficulty falling asleep", correct: false }
     ],
-    explanation: "Ongoing stress keeps muscles braced for threat, causing pain."
+    explanation: "Stress can be accompanied by tight muscles and headaches."
   },
   {
     category: "Emotional Sign",
     dialogue: "Even small noises make me snap right now.",
     question: "Snapping over tiny things. What does it signal?",
     options: [
-      { text: "Overloaded Nervous System", correct: true },
-      { text: "Bad Attitude Only", correct: false },
-      { text: "High Happiness", correct: false }
+      { text: "Difficulty switching off at bedtime", correct: false },
+      { text: "Difficulty prioritizing tasks", correct: false },
+      { text: "Irritability under pressure", correct: true }
     ],
-    explanation: "When stress tolerance is maxed out, patience drops sharply."
+    explanation: "When someone feels under pressure, small interruptions can be harder to tolerate."
   }
 ];
 
@@ -147,7 +147,6 @@ initializeWorkplaceAr({
     "Stiff shoulders & tension headaches",
     "Quick irritability under pressure"
   ],
-  labPrompt: "Tap a reply to see how it affects stress:",
   skyColor: 0xffe4e6,
   action: {
     color: 0x38bdf8,
