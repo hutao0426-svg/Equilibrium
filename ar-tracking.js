@@ -32,6 +32,7 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
   const dispose = () => {
     renderer?.setAnimationLoop(null);
     renderer?.dispose();
+    renderer?.domElement.remove();
     reticle?.geometry.dispose();
     reticle?.material.dispose();
   };
@@ -42,16 +43,41 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
   session.addEventListener("end", handleEnd, { once: true });
 
   try {
+    const camera = new THREE.PerspectiveCamera(70, 1, 0.01, 20);
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.outputEncoding = THREE.sRGBEncoding;
+    const canvas = renderer.domElement;
+    canvas.className = "ar-surface-canvas";
+    canvas.setAttribute("aria-hidden", "true");
     renderer.xr.enabled = true;
     renderer.xr.setReferenceSpaceType("local");
+
+    function resizeSurfaceCanvas() {
+      const { innerWidth: width, innerHeight: height, devicePixelRatio } = window;
+      if (!width || !height) return;
+
+      // Canvas-based XR viewers composite the WebGL drawing buffer directly.
+      // Native immersive layers manage their own framebuffer and viewports.
+      if (!renderer.xr.isPresenting || renderer.xr.getBaseLayer()?.framebuffer === null) {
+        renderer.setDrawingBufferSize(width, height, devicePixelRatio || 1);
+      }
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    }
+
+    resizeSurfaceCanvas();
+    document.body.prepend(canvas);
     const nativeScale = globalThis.XRWebGLLayer?.getNativeFramebufferScaleFactor?.(session);
     if (Number.isFinite(nativeScale) && nativeScale > 1) {
       renderer.xr.setFramebufferScaleFactor(Math.min(nativeScale, maximumXrRenderScale));
     }
     await renderer.xr.setSession(session);
+    if (signal.aborted) throw new Error("AR session ended.");
     renderer.xr.setFoveation(0);
+    resizeSurfaceCanvas();
+    window.addEventListener("resize", resizeSurfaceCanvas, { signal });
 
     const referenceSpace = renderer.xr.getReferenceSpace();
     const viewerSpace = await session.requestReferenceSpace("viewer");
@@ -62,7 +88,6 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
     }
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera();
     const placement = new THREE.Group();
     const content = new THREE.Group();
     // The existing models place the floor 0.4 units below the scene origin.

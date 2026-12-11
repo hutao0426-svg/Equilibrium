@@ -9,13 +9,20 @@ body {
     font-family: Arial, sans-serif;
 }
 
-canvas {
+canvas:not(.ar-surface-canvas) {
     position: fixed !important;
     top: 0;
     left: 0;
     width: 100vw !important;
     height: 100vh !important;
     object-fit: cover;
+}
+
+.ar-surface-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
 }
 
 button {
