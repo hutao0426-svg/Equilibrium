@@ -1,6 +1,7 @@
 import { loadGLTF } from "./libs/loader.js";
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
 import { bindArTracking, pickSceneObject } from "./ar-tracking.js";
+import { createResponseOutcome } from "./response-outcome.js";
 import { allowsInteractionMotion, animateInteractionUi, createAvatarMotion } from "./avatar-motion.js";
 
 /* ----------------------------------------------------
@@ -164,6 +165,12 @@ const questionnairePanel = document.getElementById("questionnairePanel");
 const responseLabArea = document.getElementById("responseLabArea");
 const choices = document.getElementById("choices");
 const impactPanel = document.getElementById("impactPanel");
+const responseOutcome = createResponseOutcome(impactPanel, "anxiety");
+
+const hideResponseImpact = () => {
+  responseOutcome.stop();
+  impactPanel.style.display = "none";
+};
 const impactText = document.getElementById("impactText");
 const infoPanel = document.getElementById("infoPanel");
 const trackingPill = document.getElementById("trackingPill");
@@ -345,7 +352,7 @@ const generateRandomThought = () => {
   playDialogueAudio(labThought);
 
   if (questionnairePanel) questionnairePanel.style.display = "none";
-  if (impactPanel) impactPanel.style.display = "none";
+  hideResponseImpact();
   if (responseLabArea) responseLabArea.style.display = "block";
   if (choices) choices.style.display = "flex";
 
@@ -522,7 +529,7 @@ const startQuestionnaire = () => {
   resetSceneLighting();
 
   if (responseLabArea) responseLabArea.style.display = "none";
-  if (impactPanel) impactPanel.style.display = "none";
+  hideResponseImpact();
   if (nextThoughtBtnQuick) nextThoughtBtnQuick.style.display = "none";
 
   if (dockHeaderTitle) dockHeaderTitle.textContent = "📋 Step 1: Quick Check";
@@ -679,7 +686,7 @@ const activateResponseLab = () => {
   if (dockHeaderTitle) dockHeaderTitle.textContent = "💬 Step 2: Response Lab";
 
   if (questionnairePanel) questionnairePanel.style.display = "none";
-  if (impactPanel) impactPanel.style.display = "none";
+  hideResponseImpact();
   if (responseLabArea) responseLabArea.style.display = "block";
   if (choices) choices.style.display = "flex";
   if (nextThoughtBtnQuick) nextThoughtBtnQuick.style.display = "inline-flex";
@@ -738,6 +745,7 @@ const handleSelectResponse = (responseId) => {
   if (responseLabArea) responseLabArea.style.display = "none";
   if (impactPanel) {
     impactPanel.style.display = "block";
+    responseOutcome.show(resp.category);
     animateInteractionUi(impactPanel);
 
     const titleEl = document.getElementById("impactStrategyTitle");
@@ -792,7 +800,7 @@ if (returnBtn) {
     stopDialogueAudio();
     resetSceneLighting();
 
-    if (impactPanel) impactPanel.style.display = "none";
+    hideResponseImpact();
     if (responseLabArea) responseLabArea.style.display = "block";
     if (choices) choices.style.display = "flex";
 
@@ -816,7 +824,7 @@ if (replayVoiceBtn) {
 if (reviewAssessmentBtn) {
   reviewAssessmentBtn.addEventListener("click", () => {
     if (responseLabArea) responseLabArea.style.display = "none";
-    if (impactPanel) impactPanel.style.display = "none";
+    hideResponseImpact();
     if (questionnairePanel) {
       questionnairePanel.style.display = "block";
       questionnairePanel.innerHTML = `
@@ -1124,7 +1132,7 @@ const arTracking = bindArTracking(startApp, () => {
   if (arPrimaryActionLabel) arPrimaryActionLabel.textContent = "Hold";
   if (arActionBar) arActionBar.style.display = "none";
   if (questionnairePanel) questionnairePanel.style.display = "none";
-  if (impactPanel) impactPanel.style.display = "none";
+  hideResponseImpact();
   if (responseLabArea) responseLabArea.style.display = "none";
   if (bubble) bubble.textContent = "Start AR to place the scene.";
 });

@@ -1,181 +1,170 @@
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
 import { loadGLTF } from "./libs/loader.js";
-import { allowsInteractionMotion, createAvatarMotion } from "./avatar-motion.js";
+import { allowsInteractionMotion } from "./avatar-motion.js";
 
-const parkPath = "./assets/scenes/anxiety-park.glb";
-const visitorPaths = {
-  bedroom: "./assets/models/anxiety-avatar.glb",
-  park: "./assets/models/depression-avatar.glb"
+const stories = {
+  depression: {
+    Support: [
+      [0, "Feeling heard can make one small plan feel possible."],
+      [67 / 24, "Later that week, the avatar takes a short walk and sees a friend."],
+      [136 / 24, "The following week, they meet again. Getting out starts to feel more manageable."]
+    ],
+    Pressure: [
+      [0, "The pressure makes the avatar less willing to ask for help."],
+      [70 / 24, "Over the next few days, small chores begin to pile up."],
+      [135 / 24, "The room feels harder to tackle, and the avatar spends more time alone."]
+    ]
+  },
+  anxiety: {
+    Support: [
+      [0, "With room to choose, the avatar decides to try a short outing."],
+      [67 / 24, "A few days later, they meet a friend in a familiar park."],
+      [136 / 24, "They try another visit at their own pace, with someone they trust nearby."]
+    ],
+    Pressure: [
+      [0, "The conversation adds pressure. The avatar pulls back from a planned outing."],
+      [70 / 24, "As worry takes up more attention, papers and chores pile up."],
+      [135 / 24, "The avatar spends more time inside and feels less ready to reach out."]
+    ]
+  }
 };
 
-function createClutter() {
-  const paper = new THREE.DodecahedronGeometry(0.046, 0);
-  const book = new THREE.BoxGeometry(0.105, 0.022, 0.074);
-  const laundry = new THREE.IcosahedronGeometry(0.065, 0);
-  const pieces = [
-    [paper, 0xe8dcc8, -0.33, -0.23], [book, 0x936042, -0.48, 0.12],
-    [laundry, 0x576c9c, -0.53, -0.04], [paper, 0xf7eacb, -0.35, 0.31],
-    [book, 0x576053, -0.43, -0.38], [laundry, 0xa46870, -0.61, 0.32],
-    [paper, 0xe6d2a6, -0.65, 0.08], [book, 0x85656d, -0.6, -0.27]
-  ];
+export function createResponseOutcome(panel, condition) {
+  const section = panel.querySelector(".response-outcome");
+  const viewport = section.querySelector(".response-outcome-viewport");
+  const caption = section.querySelector(".response-outcome-caption");
+  const playback = section.querySelector("button");
+  let asset;
+  let active;
+  let renderer;
 
-  return pieces.map(([geometry, color, x, z], index) => {
-    const prop = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: 0.92 }));
-    prop.position.set(x, -0.36, z);
-    prop.rotation.y = index * 0.7;
-    prop.userData.floorY = prop.position.y;
-    return prop;
-  });
-}
+  function stop() {
+    if (!active) return;
+    cancelAnimationFrame(active.frame);
+    active.resize?.disconnect();
+    active.mixer?.stopAllAction();
+    active = null;
+    renderer?.dispose();
+    renderer?.forceContextLoss();
+    renderer = null;
+    viewport.replaceChildren();
+  }
 
-function createWorryClouds() {
-  const geometry = new THREE.SphereGeometry(1, 12, 8);
-  return Array.from({ length: 3 }, (_, index) => {
-    const cloud = new THREE.Group();
-    const material = new THREE.MeshBasicMaterial({ color: 0x4c3a68, transparent: true, opacity: 0, depthWrite: false });
-    for (const [x, y, size] of [[-0.065, 0, 0.075], [0, 0.03, 0.1], [0.074, 0, 0.073]]) {
-      const puff = new THREE.Mesh(geometry, material);
-      puff.scale.set(size, size * 0.78, size);
-      puff.position.set(x, y, 0);
-      cloud.add(puff);
-    }
-    cloud.position.set(-0.12, 0.33 + (index % 2) * 0.12, (index - 1) * 0.25);
-    cloud.userData.material = material;
-    return cloud;
-  });
-}
+  async function show(category) {
+    stop();
+    const run = { category };
+    active = run;
+    const take = category === "pitfall" ? "Pressure" : "Support";
+    const beats = stories[condition][take];
+    const moving = allowsInteractionMotion();
+    const summary = beats.map(([, line]) => line).join(" ");
+    caption.textContent = moving ? beats[0][1] : summary;
+    playback.hidden = true;
+    viewport.hidden = false;
+    panel.closest("#ui-panel").scrollTop = 0;
 
-function disposeObjects(root) {
-  const geometries = new Set();
-  const materials = new Set();
-  root.traverse(object => {
-    if (object.geometry) geometries.add(object.geometry);
-    if (object.material) {
-      for (const material of [object.material].flat()) materials.add(material);
-    }
-  });
-  for (const geometry of geometries) geometry.dispose();
-  for (const material of materials) material.dispose();
-}
+    try {
+      asset ??= loadGLTF(`./assets/outcomes/${condition}.glb`).catch(error => {
+        asset = null;
+        throw error;
+      });
+      const { scene: model, animations } = await asset;
+      if (active !== run) return;
 
-export function createResponseOutcomes({ setting, anchor, avatar, environment, orbs, actionBar, motion, caption }) {
-  const layer = new THREE.Group();
-  layer.visible = false;
-  anchor.add(layer);
-  const props = setting === "bedroom" ? createClutter() : createWorryClouds();
-  layer.add(...props);
-  const baseYaw = avatar.rotation.y;
-  let run;
-  let disposed = false;
-  let guest;
-  let park;
-  let guestMotion;
+      const clip = THREE.AnimationClip.findByName(animations, take);
+      if (!clip) throw new Error(`Missing outcome animation: ${take}`);
 
-  function loadOptional(path, configure) {
-    return loadGLTF(path).then(model => {
-      if (disposed) {
-        disposeObjects(model.scene);
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x202a37);
+      const supportive = take === "Support";
+      scene.add(model, new THREE.HemisphereLight(0xfff5df, 0x899db9, 0.95));
+      const key = new THREE.DirectionalLight(supportive ? 0xffefda : 0xd0ddf5, supportive ? 1.2 : 0.85);
+      key.position.set(-3, 5, 4);
+      scene.add(key);
+
+      const camera = new THREE.OrthographicCamera(-2.7, 2.7, 1.52, -1.52, 0.1, 40);
+      camera.position.set(0, 2.55, 6.4);
+      camera.lookAt(0, 1.17, 0);
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.domElement.className = "response-outcome-canvas";
+      viewport.append(renderer.domElement);
+
+      const mixer = new THREE.AnimationMixer(model);
+      run.mixer = mixer;
+      const action = mixer.clipAction(clip).setLoop(THREE.LoopOnce, 1);
+      action.clampWhenFinished = true;
+      action.play();
+
+      const render = () => renderer.render(scene, camera);
+      const resize = () => {
+        if (active !== run) return;
+        const { clientWidth, clientHeight } = viewport;
+        if (!clientWidth || !clientHeight) return;
+        renderer.setSize(clientWidth, clientHeight, false);
+        render();
+      };
+      run.resize = new ResizeObserver(resize);
+      run.resize.observe(viewport);
+
+      if (!moving) {
+        mixer.update(clip.duration);
+        resize();
         return;
       }
-      configure(model);
-      model.scene.visible = false;
-      layer.add(model.scene);
-      return model.scene;
-    }).catch(error => {
-      console.warn("Could not load an optional Response Lab scene:", error);
-    });
+
+      mixer.update(0);
+      resize();
+      let lastFrame;
+      let time = 0;
+      let beat = 0;
+      const tick = timestamp => {
+        if (active !== run) return;
+        const delta = Math.min((timestamp - (lastFrame ?? timestamp)) / 1000, clip.duration - time);
+        lastFrame = timestamp;
+        time += delta;
+        mixer.update(delta);
+        if (beat + 1 < beats.length && time >= beats[beat + 1][0]) {
+          caption.textContent = beats[++beat][1];
+        }
+        render();
+        if (time < clip.duration) {
+          run.frame = requestAnimationFrame(tick);
+        } else {
+          run.finished = true;
+          playback.textContent = "Replay scene";
+        }
+      };
+      run.toggle = () => {
+        run.paused = !run.paused;
+        if (run.paused) {
+          cancelAnimationFrame(run.frame);
+          playback.textContent = "Resume scene";
+        } else {
+          lastFrame = undefined;
+          run.frame = requestAnimationFrame(tick);
+          playback.textContent = "Pause scene";
+        }
+      };
+      playback.textContent = "Pause scene";
+      playback.hidden = false;
+      run.frame = requestAnimationFrame(tick);
+    } catch (error) {
+      if (active !== run) return;
+      console.error("Could not play the response outcome", error);
+      stop();
+      viewport.hidden = true;
+      playback.hidden = true;
+      caption.textContent = summary;
+    }
   }
 
-  const guestReady = loadOptional(visitorPaths[setting], model => {
-    guest = model.scene;
-    guest.scale.setScalar(0.4);
-    guest.position.set(0.02, -0.4, -0.29);
-    guest.rotation.y = -Math.PI / 2 + 0.42;
-    guestMotion = createAvatarMotion(model, { strength: 0.65 });
+  playback.addEventListener("click", () => {
+    if (active?.finished) show(active.category);
+    else active?.toggle?.();
   });
-  const parkReady = setting === "bedroom" ? loadOptional(parkPath, model => {
-    park = model.scene;
-    park.position.y = -0.4;
-  }) : null;
 
-  function clear() {
-    if (!run) return;
-    run = undefined;
-    layer.visible = false;
-    environment.visible = true;
-    avatar.rotation.y = baseYaw;
-    if (orbs) orbs.visible = true;
-    if (actionBar) actionBar.style.display = "flex";
-    if (guest) guest.visible = false;
-    if (park) park.visible = false;
-    caption.textContent = "";
-  }
-
-  async function play(outcome) {
-    clear();
-    const current = { outcome, elapsed: 0, started: false, ready: false };
-    run = current;
-    layer.visible = true;
-    for (const prop of props) prop.visible = false;
-    if (orbs) orbs.visible = false;
-    if (actionBar) actionBar.style.display = "none";
-    caption.textContent = outcome.text;
-
-    if (outcome.guest && !await guestReady && run === current) {
-      caption.textContent = outcome.text + " The guest model could not load.";
-    }
-    if (outcome.park && !await parkReady && run === current) {
-      caption.textContent = outcome.text + " The park scene could not load.";
-    }
-    if (run === current) current.ready = true;
-  }
-
-  function update(delta) {
-    if (!run?.ready) return;
-    const { outcome } = run;
-    run.elapsed = allowsInteractionMotion() ? run.elapsed + delta : 4;
-    if (run.elapsed < 0.65) return;
-
-    if (!run.started) {
-      run.started = true;
-      if (outcome.park && park) {
-        environment.visible = false;
-        park.visible = true;
-      }
-      if (outcome.guest && guest && (!outcome.park || park)) {
-        guest.visible = true;
-        guestMotion.react("nod");
-      }
-      motion.react(outcome.gesture);
-    }
-
-    const progress = THREE.MathUtils.smoothstep(run.elapsed, 0.65, 2.35);
-    avatar.rotation.y = baseYaw + outcome.turn * progress;
-    if (guest?.visible) guestMotion.update(delta, 0);
-
-    props.slice(0, outcome.props || 0).forEach((prop, index) => {
-      const appear = THREE.MathUtils.smoothstep(run.elapsed, 0.75 + index * 0.25, 1.45 + index * 0.25);
-      prop.visible = appear > 0;
-      if (setting === "bedroom") {
-        prop.position.y = prop.userData.floorY + (1 - appear) * 0.12;
-        prop.scale.setScalar(appear);
-      } else {
-        prop.scale.setScalar(appear * (outcome.props === 3 ? 1.15 : 0.85));
-        prop.userData.material.opacity = appear * 0.78;
-      }
-    });
-  }
-
-  return {
-    play,
-    update,
-    clear,
-    dispose() {
-      clear();
-      disposed = true;
-      guestMotion?.stop();
-      layer.removeFromParent();
-      disposeObjects(layer);
-    }
-  };
+  return { show, stop };
 }
