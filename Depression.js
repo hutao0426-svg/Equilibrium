@@ -1,6 +1,6 @@
 import { loadGLTF } from "./libs/loader.js";
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
-import { bindArTracking } from "./ar-tracking.js";
+import { bindArTracking, pickSceneObject } from "./ar-tracking.js";
 import { allowsInteractionMotion, animateInteractionUi, createAvatarMotion, responseGestures } from "./avatar-motion.js";
 
 /* ----------------------------------------------------
@@ -1070,14 +1070,13 @@ const setupAnchor = (tracking, avatarModel, sceneModel) => {
 /* ----------------------------------------------------
    10. TOUCH & ROTATION INTERACTION CONTROLS
 ---------------------------------------------------- */
-const enableTouchControls = ({ camera, renderer, signal }) => {
+const enableTouchControls = (tracking) => {
+  const { signal } = tracking;
   let isDragging = false;
   let activePointerId = null;
   let previousPosition = { x: 0, y: 0 };
   let dragDistance = 0;
 
-  const raycaster = new THREE.Raycaster();
-  const pointer = new THREE.Vector2();
   const DRAG_THRESHOLD = 8;
   const ROTATION_SPEED = 0.005;
 
@@ -1125,15 +1124,9 @@ const enableTouchControls = ({ camera, renderer, signal }) => {
     if (!isTargetVisible) return;
 
     // Check if user tapped one of the 3 floating 3D symptom orbs
-    if (camera && symptomOrbs.length > 0) {
-      pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
-      const viewCamera = renderer.xr?.isPresenting ? renderer.xr.getCamera().cameras[0] : camera;
-      if (!viewCamera) return;
-      raycaster.setFromCamera(pointer, viewCamera);
-      const orbHits = raycaster.intersectObjects(symptomOrbs, false);
-      if (orbHits.length > 0) {
-        const hitOrb = orbHits[0].object;
+    if (symptomOrbs.length > 0) {
+      const hitOrb = pickSceneObject(tracking, event, symptomOrbs);
+      if (hitOrb) {
         orbHint.hidden = true;
         hitOrb.userData.cleared = true;
         hitOrb.material.color.setHex(0x34d399);

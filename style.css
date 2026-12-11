@@ -22,7 +22,7 @@ canvas:not(.ar-surface-canvas) {
     position: fixed;
     top: 0;
     left: 0;
-    pointer-events: none;
+    touch-action: none;
 }
 
 button {

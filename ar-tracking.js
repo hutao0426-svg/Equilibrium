@@ -7,6 +7,24 @@ const maximumDistance = 4.5;
 const distanceStep = 0.3;
 const maximumXrRenderScale = 1.4;
 const horizontalDistancePerUnitOfHeight = 1.5;
+const screenRay = new THREE.Raycaster();
+const screenPoint = new THREE.Vector2();
+
+export function pickSceneObject({ camera, renderer }, { clientX, clientY }, objects) {
+  const inAr = renderer.xr.isPresenting;
+  const viewCamera = inAr ? renderer.xr.getCamera().cameras[0] : camera;
+  if (!viewCamera) return;
+
+  const canvas = renderer.domElement.getBoundingClientRect();
+  const width = canvas.width || window.innerWidth;
+  const height = canvas.height || window.innerHeight;
+  screenPoint.set(2 * (clientX - canvas.left) / width - 1, 1 - 2 * (clientY - canvas.top) / height);
+
+  // Three r132 updates the XR view's projection but leaves its inverse stale.
+  if (inAr) viewCamera.projectionMatrixInverse.copy(viewCamera.projectionMatrix).invert();
+  screenRay.setFromCamera(screenPoint, viewCamera);
+  return screenRay.intersectObjects(objects, false)[0]?.object;
+}
 
 async function openSurfaceTracking(signal, onEnd, showPlacement) {
   if (!window.isSecureContext || !navigator.xr) {
