@@ -1,7 +1,7 @@
 import { loadGLTF } from "./libs/loader.js";
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
 import { bindArTracking, pickSceneObject } from "./ar-tracking.js";
-import { createResponseOutcome } from "./response-outcome.js";
+import { createResponseOutcome } from "./response-outcomes.js";
 import { allowsInteractionMotion, animateInteractionUi, createAvatarMotion } from "./avatar-motion.js";
 
 /* ----------------------------------------------------
