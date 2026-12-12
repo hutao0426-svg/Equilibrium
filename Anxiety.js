@@ -22,6 +22,12 @@ const dialogueAudioMap = {
   "I'd rather cancel than risk embarrassing myself.": "./assets/audio/anxiety-thought-4.mp3",
   "I still feel anxious after the situation has passed, and the worry keeps interrupting my day.": "./assets/audio/anxiety-persistent-worry.mp3",
   "Wait, really?! Now I'm even more terrified it will go wrong.": "./assets/audio/anxiety-feed-the-worry.mp3",
+  "Thanks... Having you steady beside me helps me slow down.": "./assets/audio/anxiety-calm-presence.mp3",
+  "I know it makes no sense... Being told to stop just makes me panic more.": "./assets/audio/anxiety-dismiss-panic.mp3",
+  "I can see the path, the bench, and the trees. It's a little easier to focus on what's around me now.": "./assets/audio/anxiety-grounding-step.mp3",
+  "My heart is racing and I feel scared. Would you sit with me for a moment?": "./assets/audio/anxiety-racing-heart.mp3",
+  "I keep imagining the worst. It helps to talk through what I know will happen and what I'm only guessing.": "./assets/audio/anxiety-worst-case-worry.mp3",
+  "Thanks... Breathing slowly helped my chest relax.": "./assets/audio/anxiety-guided-breathing.mp3"
 };
 
 /* ----------------------------------------------------
