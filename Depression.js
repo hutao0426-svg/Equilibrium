@@ -35,6 +35,11 @@ const dialogueAudioMap = {
   "I can barely stand up... Being told all that just makes me feel like a total failure.": "./assets/audio/response6.mp3",
   "I'm sorry for being a burden to everyone. I'll just keep quiet and disappear.": "./assets/audio/response7.mp3",
 
+  // Orb and sunlight dialogue
+  "I've felt down for a while. It helps when someone listens and gives me time to talk.": "./assets/audio/depression-low-mood.mp3",
+  "I've stopped seeing friends lately. A quiet visit would feel more manageable than a big group.": "./assets/audio/depression-social-withdrawal.mp3",
+  "The warm light makes the room feel less heavy.": "./assets/audio/depression-sunlight.mp3",
+
   // Legacy mappings for backward compatibility
   "Thank you for listening.": "./assets/audio/response_support.mp3",
   "Maybe I should take one small step today.": "./assets/audio/response_healthy.mp3",
