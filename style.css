@@ -1755,3 +1755,32 @@ body[data-ar-mode] .nav-brand-title {
     font-size: 0.8rem;
     line-height: 1.4;
 }
+
+.scene-activity-button {
+    max-width: 112px;
+    white-space: normal;
+    text-align: center;
+    border-color: #efbd6b;
+}
+
+.scene-activity-status {
+    position: absolute;
+    right: calc(100% + 8px);
+    bottom: 0;
+    width: min(195px, calc(100vw - 134px));
+    box-sizing: border-box;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid #efbd6b;
+    border-radius: 10px;
+    background: #111c2e;
+    color: #fff5df;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    pointer-events: none;
+}
+
+#arActionBar:has(.scene-activity-status:not([hidden])) .ar-orb-hint,
+#arPlacementStatus:not([hidden]) ~ #arActionBar :is(.scene-activity-button, .scene-activity-status) {
+    visibility: hidden;
+}

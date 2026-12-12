@@ -1,6 +1,7 @@
 import { loadGLTF } from "./libs/loader.js";
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
 import { bindArTracking, pickSceneObject } from "./ar-tracking.js";
+import { createSceneActivity } from "./scene-activity.js";
 import { createResponseOutcome } from "./response-outcomes.js";
 import { allowsInteractionMotion, animateInteractionUi, createAvatarMotion } from "./avatar-motion.js";
 
@@ -150,6 +151,7 @@ let userScore = 0;
 let sceneHemiLight = null;
 let orbsGroup = null;
 let symptomOrbs = [];
+let sceneActivity;
 let breathingRing = null;
 let breathProgress = 0;
 let isHoldingBreath = false;
@@ -389,19 +391,22 @@ const resetSceneLighting = () => {
    6b. SIMPLE 3D AR INTERACTIONS (WORRY ORBS & BREATHING)
 ---------------------------------------------------- */
 const orbDataList = [
-  { pos: [-0.24, 0.18, 0.22], color: 0xc084fc, label: "Racing Thoughts", reply: "My thoughts are racing. Noticing my feet on the ground helps me focus on where I am." },
   { pos: [0.24, 0.18, 0.22], color: 0xe879f9, label: "Racing Heart", reply: "My heart is racing and I feel scared. Would you sit with me for a moment?" },
   { pos: [0, 0.35, 0.18], color: 0xa855f7, label: "Worst-Case Worry", reply: "I keep imagining the worst. It helps to talk through what I know will happen and what I'm only guessing." }
 ];
 
+const countExplored = () => symptomOrbs.filter(orb => orb.userData.cleared).length + Number(Boolean(sceneActivity?.completed));
+const totalActivities = orbDataList.length + 1;
+
 const updateOrbBadge = () => {
   if (!orbProgressPill) return;
-  const cleared = symptomOrbs.filter((o) => o.userData.cleared).length;
-  orbProgressPill.textContent = cleared === symptomOrbs.length ? `✓ ${cleared}/${symptomOrbs.length}` : `✨ ${cleared}/${symptomOrbs.length}`;
-  orbProgressPill.classList.toggle("done", cleared === symptomOrbs.length);
+  const cleared = countExplored();
+  orbProgressPill.textContent = cleared === totalActivities ? `✓ ${cleared}/${totalActivities}` : `✨ ${cleared}/${totalActivities}`;
+  orbProgressPill.classList.toggle("done", cleared === totalActivities);
 };
 
 const resetSymptomOrbs = () => {
+  sceneActivity?.reset();
   symptomOrbs.forEach((orb) => {
     orb.userData.cleared = false;
     orb.material.color.setHex(orb.userData.baseColor);
@@ -897,6 +902,7 @@ const setupAnchor = (tracking, avatarModel, sceneModel) => {
 
   anchor.group.add(sceneModel.scene);
   anchor.group.add(avatarModel.scene);
+  sceneActivity = createSceneActivity(anchor.group, tracking, "anxiety", updateOrbBadge);
   createSymptomOrbs(anchor.group);
   createBreathingRing(anchor.group);
 
@@ -910,6 +916,7 @@ const setupAnchor = (tracking, avatarModel, sceneModel) => {
     if (orbsGroup) orbsGroup.visible = true;
     if (arActionBar) arActionBar.style.display = "flex";
     isTargetVisible = true;
+    sceneActivity.enable();
 
     if (trackingPill) trackingPill.classList.add("active");
     if (trackingStatusText) trackingStatusText.textContent = tracking.mode === "preview" ? "3D preview" : "Scene placed";
@@ -977,7 +984,9 @@ const enableTouchControls = (tracking) => {
 
     if (dragDistance >= DRAG_THRESHOLD || !isTargetVisible) return;
 
-    // Check if user tapped one of the 3 floating 3D worry orbs
+    if (sceneActivity?.pick(event)) return;
+
+    // Check if user tapped one of the floating 3D worry orbs
     if (symptomOrbs.length > 0) {
       const hitOrb = pickSceneObject(tracking, event, symptomOrbs);
       if (hitOrb) {
@@ -994,12 +1003,12 @@ const enableTouchControls = (tracking) => {
         setDialogue(hitOrb.userData.reply, `Anxiety sign • ${hitOrb.userData.label}`, "Reflecting");
         playDialogueAudio(hitOrb.userData.reply);
 
-        const clearedCount = symptomOrbs.filter((o) => o.userData.cleared).length;
-        if (clearedCount === symptomOrbs.length) {
+        const clearedCount = countExplored();
+        if (clearedCount === totalActivities) {
           updateSceneLighting({ sky: 0xd1fae5, ground: 0x94a3b8, intensity: 1.25 });
           if (infoPanel) infoPanel.textContent = "All three examples explored. Tap the progress badge to reset.";
         } else if (infoPanel) {
-          infoPanel.textContent = `Explored ${hitOrb.userData.label} (${clearedCount}/3).`;
+          infoPanel.textContent = `Explored ${hitOrb.userData.label} (${clearedCount}/${totalActivities}).`;
         }
         return;
       }
@@ -1108,6 +1117,7 @@ const startApp = async (tracking) => {
     }
 
     motion?.update(delta, breathProgress);
+    sceneActivity?.update(delta);
     renderer.render(scene, camera);
   });
 };
@@ -1123,6 +1133,7 @@ const arTracking = bindArTracking(startApp, () => {
   sceneHemiLight = null;
   orbsGroup = null;
   symptomOrbs = [];
+  sceneActivity = null;
   breathingRing = null;
   isHoldingBreath = false;
   isAutoBreathing = false;

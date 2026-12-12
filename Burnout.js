@@ -233,6 +233,11 @@ initializeWorkplaceAr({
     "A reduced sense of effectiveness at work"
   ],
   skyColor: 0xfef3c7,
+  onSceneActivityComplete() {
+    reviewedClues.add(clueNotes[0]);
+    updateClueProgress();
+  },
+  resetSceneActivityButton: resetCluesButton,
   resetActivity() {
     workloadDialog.close();
     cluesDialog.close();

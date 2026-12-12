@@ -1,6 +1,7 @@
 import { loadGLTF } from "./libs/loader.js";
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
 import { bindArTracking, pickSceneObject } from "./ar-tracking.js";
+import { createSceneActivity } from "./scene-activity.js";
 import { allowsInteractionMotion, animateInteractionUi, createAvatarMotion, responseGestures } from "./avatar-motion.js";
 
 export function initializeWorkplaceAr({
@@ -19,6 +20,8 @@ export function initializeWorkplaceAr({
   skyColor,
   action,
   orbs,
+  onSceneActivityComplete,
+  resetSceneActivityButton,
   resetActivity
 }) {
   let currentAudio = null;
@@ -36,6 +39,7 @@ export function initializeWorkplaceAr({
   let sceneHemiLight = null;
   let orbsGroup = null;
   let symptomOrbs = [];
+  let sceneActivity;
   let unwindRing = null;
   let unwindProgress = 0;
   let isHoldingUnwind = false;
@@ -268,14 +272,18 @@ export function initializeWorkplaceAr({
   /* ----------------------------------------------------
      6b. AR ORBS AND HOLD INTERACTION
   ---------------------------------------------------- */
+  const countExplored = () => symptomOrbs.filter(orb => orb.userData.cleared).length + Number(Boolean(sceneActivity?.completed));
+  const totalActivities = (orbs?.items.length ?? 0) + 1;
+
   const updateOrbBadge = () => {
     if (!orbProgressPill) return;
-    const cleared = symptomOrbs.filter((o) => o.userData.cleared).length;
-    orbProgressPill.textContent = cleared === symptomOrbs.length ? `✓ ${cleared}/${symptomOrbs.length}` : `✨ ${cleared}/${symptomOrbs.length}`;
-    orbProgressPill.classList.toggle("done", cleared === symptomOrbs.length);
+    const cleared = countExplored();
+    orbProgressPill.textContent = cleared === totalActivities ? `✓ ${cleared}/${totalActivities}` : `✨ ${cleared}/${totalActivities}`;
+    orbProgressPill.classList.toggle("done", cleared === totalActivities);
   };
 
   const resetSymptomOrbs = () => {
+    sceneActivity?.reset();
     symptomOrbs.forEach((orb) => {
       orb.userData.cleared = false;
       orb.material.color.setHex(orb.userData.baseColor);
@@ -761,6 +769,11 @@ export function initializeWorkplaceAr({
 
     anchor.group.add(sceneModel.scene);
     anchor.group.add(avatarModel.scene);
+    sceneActivity = createSceneActivity(anchor.group, tracking, name.toLowerCase(), completed => {
+      updateOrbBadge();
+      if (completed) onSceneActivityComplete?.();
+    });
+    resetSceneActivityButton?.addEventListener("click", () => sceneActivity.reset(), { signal: tracking.signal });
     if (orbs) createSymptomOrbs(anchor.group);
     if (action) createUnwindRing(anchor.group);
 
@@ -774,6 +787,7 @@ export function initializeWorkplaceAr({
       if (orbsGroup) orbsGroup.visible = true;
       if (arActionBar) arActionBar.style.display = "flex";
       isTargetVisible = true;
+      sceneActivity.enable();
 
       if (trackingPill) trackingPill.classList.add("active");
       if (trackingStatusText) trackingStatusText.textContent = tracking.mode === "preview" ? "3D preview" : "Scene placed";
@@ -841,7 +855,9 @@ export function initializeWorkplaceAr({
 
       if (dragDistance >= DRAG_THRESHOLD || !isTargetVisible) return;
 
-      // Check if user tapped one of a floating AR orb
+      if (sceneActivity?.pick(event)) return;
+
+      // Check if user tapped a floating symptom orb
       if (symptomOrbs.length > 0) {
         const hitOrb = pickSceneObject(tracking, event, symptomOrbs);
         if (hitOrb) {
@@ -858,12 +874,12 @@ export function initializeWorkplaceAr({
           setDialogue(hitOrb.userData.reply, `Stress sign • ${hitOrb.userData.label}`, orbs.mood);
           playDialogueAudio(hitOrb.userData.reply);
 
-          const clearedCount = symptomOrbs.filter((o) => o.userData.cleared).length;
-          if (clearedCount === symptomOrbs.length) {
+          const clearedCount = countExplored();
+          if (clearedCount === totalActivities) {
             updateSceneLighting({ sky: action.skyColor, ground: 0x94a3b8, intensity: 1.25 });
             if (infoPanel) infoPanel.textContent = orbs.completed;
           } else if (infoPanel) {
-            infoPanel.textContent = `Explored ${hitOrb.userData.label} (${clearedCount}/${symptomOrbs.length}).`;
+            infoPanel.textContent = `Explored ${hitOrb.userData.label} (${clearedCount}/${totalActivities}).`;
           }
           return;
         }
@@ -971,6 +987,7 @@ export function initializeWorkplaceAr({
       }
 
       motion?.update(delta, unwindProgress);
+      sceneActivity?.update(delta);
       renderer.render(scene, camera);
     });
   };
@@ -986,6 +1003,7 @@ export function initializeWorkplaceAr({
     sceneHemiLight = null;
     orbsGroup = null;
     symptomOrbs = [];
+    sceneActivity = null;
     unwindRing = null;
     isHoldingUnwind = false;
     isAutoUnwinding = false;

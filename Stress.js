@@ -125,7 +125,6 @@ const questionnaireQuestions = [
 ];
 
 const orbDataList = [
-  { pos: [-0.24, 0.18, 0.22], color: 0xfb7185, label: "Workload Overload", reply: "The deadlines are piling up. Choosing one task to start with makes the list feel more manageable." },
   { pos: [0.24, 0.18, 0.22], color: 0xf97316, label: "Muscle Tension", reply: "My shoulders have been tense all day. A short break away from the desk gives me a chance to loosen up." },
   { pos: [0, 0.35, 0.18], color: 0xfbbf24, label: "Difficulty Winding Down", reply: "I keep thinking about work at bedtime. Writing down tomorrow's first task helps me put the list aside for tonight." }
 ];
@@ -158,7 +157,7 @@ initializeWorkplaceAr({
   },
   orbs: {
     items: orbDataList,
-    hint: "Tap a glowing orb to revisit a sign of stress.",
+    hint: "Explore the symptom orbs or use the gold orb to sort the tasks.",
     completed: "All three examples explored. Tap the progress badge to reset.",
     mood: "Reflecting"
   }
