@@ -15,9 +15,13 @@ const thoughts = [
   "I'd rather cancel than risk embarrassing myself."
 ];
 
-// Optional: map custom recorded MP3 files here when ready
 const dialogueAudioMap = {
-  // "What if everything goes wrong tomorrow?": "./assets/audio/anxiety_thought1.mp3",
+  "What if everything goes wrong tomorrow?": "./assets/audio/anxiety-thought-1.mp3",
+  "My chest feels tight and my heart won't slow down.": "./assets/audio/anxiety-thought-2.mp3",
+  "I keep replaying every tiny mistake in my head.": "./assets/audio/anxiety-thought-3.mp3",
+  "I'd rather cancel than risk embarrassing myself.": "./assets/audio/anxiety-thought-4.mp3",
+  "I still feel anxious after the situation has passed, and the worry keeps interrupting my day.": "./assets/audio/anxiety-persistent-worry.mp3",
+  "Wait, really?! Now I'm even more terrified it will go wrong.": "./assets/audio/anxiety-feed-the-worry.mp3",
 };
 
 /* ----------------------------------------------------
