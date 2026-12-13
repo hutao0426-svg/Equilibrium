@@ -2,6 +2,7 @@ import { loadGLTF } from "./libs/loader.js";
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
 import { bindArTracking, pickSceneObject } from "./ar-tracking.js";
 import { createSceneActivity } from "./scene-activity.js";
+import { createModuleRecap, mountSymptomOrbButtons } from "./module-features.js";
 import { createResponseOutcome } from "./response-outcomes.js";
 import { allowsInteractionMotion, animateInteractionUi, createAvatarMotion, responseGestures } from "./avatar-motion.js";
 
@@ -196,6 +197,7 @@ let sunlightParticles = null;
 let orbsGroup = null;
 let symptomOrbs = [];
 let sceneActivity;
+let refreshOrbButtons;
 
 // DOM Elements
 const bubble = document.getElementById("thoughtBubble");
@@ -465,6 +467,7 @@ const countExplored = () => symptomOrbs.filter(orb => orb.userData.cleared).leng
 const totalActivities = orbDataList.length + 1;
 
 const updateOrbBadge = () => {
+  refreshOrbButtons?.();
   if (!orbProgressPill) return;
   const cleared = countExplored();
   orbProgressPill.textContent = cleared === totalActivities ? `✓ ${cleared}/${totalActivities}` : `✨ ${cleared}/${totalActivities}`;
@@ -481,6 +484,29 @@ const resetSymptomOrbs = () => {
     orb.userData.pulseAt = clock.elapsedTime;
   });
   updateOrbBadge();
+};
+
+const exploreSymptomOrb = orb => {
+  orbHint.hidden = true;
+  orb.userData.cleared = true;
+  orb.material.color.setHex(0x34d399);
+  orb.material.opacity = 0.95;
+  orb.scale.set(0.75, 0.75, 0.75);
+  orb.userData.pulseAt = clock.elapsedTime;
+  animateInteractionUi(orbProgressPill, true);
+  motion?.react("calm");
+  updateOrbBadge();
+
+  setDialogue(orb.userData.reply, `Depression sign • ${orb.userData.label}`, "Reflecting");
+  playDialogueAudio(orb.userData.reply);
+
+  const clearedCount = countExplored();
+  if (clearedCount === totalActivities) {
+    updateSceneLighting({ sky: 0xfef3c7, ground: 0x94a3b8, intensity: 1.3 });
+    if (infoPanel) infoPanel.textContent = "All three examples explored. Tap the progress badge to reset.";
+  } else if (infoPanel) {
+    infoPanel.textContent = `Explored ${orb.userData.label} (${clearedCount}/${totalActivities}).`;
+  }
 };
 
 const createSymptomOrbs = (parentGroup) => {
@@ -872,6 +898,7 @@ const renderResponseChoices = () => {
 const handleSelectResponse = (responseId) => {
   const resp = interactiveResponses.find((r) => r.id === responseId);
   if (!resp) return;
+  recap.record(responseId);
 
   currentResponseObj = resp;
 
@@ -1060,6 +1087,7 @@ const setupAnchor = (tracking, avatarModel, sceneModel) => {
   anchor.group.add(avatarModel.scene);
   sceneActivity = createSceneActivity(anchor.group, tracking, "depression", updateOrbBadge);
   createSymptomOrbs(anchor.group);
+  refreshOrbButtons = mountSymptomOrbButtons(symptomOrbs, exploreSymptomOrb, tracking.signal);
   createSunlightParticles(anchor.group);
 
   anchor.onTargetFound = () => {
@@ -1107,7 +1135,7 @@ const enableTouchControls = (tracking) => {
     if (
       event.target instanceof Element &&
       event.target.closest(
-        "button, input, textarea, select, a, #thoughtBubble, #dialogueCard, #impactPanel, #questionnairePanel, #topNav, #introModal, #videoModal, #arActionBar, .ar-hold-circle, .response-card, .filter-pill, #ui-panel, #responseLabArea"
+        "button, input, textarea, select, a, dialog, #thoughtBubble, #dialogueCard, #impactPanel, #questionnairePanel, #topNav, #introModal, #videoModal, #arActionBar, .ar-hold-circle, .response-card, .filter-pill, #ui-panel, #responseLabArea"
       )
     ) {
       return;
@@ -1145,32 +1173,10 @@ const enableTouchControls = (tracking) => {
 
     if (sceneActivity?.pick(event)) return;
 
-    // Check if user tapped one of the floating 3D symptom orbs
-    if (symptomOrbs.length > 0) {
-      const hitOrb = pickSceneObject(tracking, event, symptomOrbs);
-      if (hitOrb) {
-        orbHint.hidden = true;
-        hitOrb.userData.cleared = true;
-        hitOrb.material.color.setHex(0x34d399);
-        hitOrb.material.opacity = 0.95;
-        hitOrb.scale.set(0.75, 0.75, 0.75);
-        hitOrb.userData.pulseAt = clock.elapsedTime;
-        animateInteractionUi(orbProgressPill, true);
-        motion?.react("calm");
-        updateOrbBadge();
-
-        setDialogue(hitOrb.userData.reply, `Depression sign • ${hitOrb.userData.label}`, "Reflecting");
-        playDialogueAudio(hitOrb.userData.reply);
-
-        const clearedCount = countExplored();
-        if (clearedCount === totalActivities) {
-          updateSceneLighting({ sky: 0xfef3c7, ground: 0x94a3b8, intensity: 1.3 });
-          if (infoPanel) infoPanel.textContent = "All three examples explored. Tap the progress badge to reset.";
-        } else if (infoPanel) {
-          infoPanel.textContent = `Explored ${hitOrb.userData.label} (${clearedCount}/${totalActivities}).`;
-        }
-        return;
-      }
+    const orb = pickSceneObject(tracking, event, symptomOrbs);
+    if (orb) {
+      exploreSymptomOrb(orb);
+      return;
     }
 
     // During Step 1, screen taps replay the current trait audio rather than disrupting the questionnaire
@@ -1277,7 +1283,14 @@ const startApp = async (tracking) => {
   });
 };
 
+const recap = createModuleRecap("depression", () => ({
+  explored: symptomOrbs.filter(orb => orb.userData.cleared).length,
+  sceneComplete: sceneActivity?.completed
+}), stopDialogueAudio);
+
 const arTracking = bindArTracking(startApp, () => {
+  recap.reset();
+  refreshOrbButtons = null;
   clock.stop();
   stopDialogueAudio();
   isTargetVisible = false;
