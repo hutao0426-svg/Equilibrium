@@ -80,7 +80,8 @@
         });
     }
 
-    if (guideVideo && !onDemandVideoSource && performance.getEntriesByType("navigation")[0]?.type !== "reload") {
+    const autoplayIntro = guideVideo && (!onDemandVideoSource || guideVideo.hasAttribute("data-autoplay-intro"));
+    if (autoplayIntro && performance.getEntriesByType("navigation")[0]?.type !== "reload") {
         openVideoPrompt();
     }
 

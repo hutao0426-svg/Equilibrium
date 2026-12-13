@@ -939,8 +939,7 @@ export function initializeWorkplaceAr({
     if (signal.aborted) return;
     clock.start();
 
-    renderer.setAnimationLoop((time, frame) => {
-      tracking.update?.(time, frame);
+    tracking.setAnimationLoop(() => {
       const delta = clock.getDelta();
       const elapsed = clock.elapsedTime;
       if (placementElapsed < 0.36 && anchorGroup) {

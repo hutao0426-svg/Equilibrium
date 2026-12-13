@@ -93,6 +93,9 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
     }
     await renderer.xr.setSession(session);
     if (signal.aborted) throw new Error("AR session ended.");
+    // Native XR layers already composite the scene under the DOM overlay.
+    // Only viewers that render to the default framebuffer need a visible canvas.
+    if (renderer.xr.getBaseLayer()?.framebuffer !== null) canvas.style.opacity = "0";
     renderer.xr.setFoveation(0);
     resizeSurfaceCanvas();
     window.addEventListener("resize", resizeSurfaceCanvas, { signal });
@@ -147,12 +150,9 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
       return distance;
     }
 
-    function update(time, frame) {
-      if (!frame) return;
+    function update(time, frame, viewer) {
       if (!seeking) {
         if (!distanceChange) return;
-        const viewer = frame.getViewerPose(referenceSpace)?.transform;
-        if (!viewer) return;
         const distance = horizontalDirection(placement.position, viewer);
         const target = distanceChange > 0
           ? Math.max(distance, Math.min(distance + distanceChange, maximumDistance))
@@ -189,8 +189,6 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
       }
       if (time - stableSince < 450) return;
 
-      const viewer = frame.getViewerPose(referenceSpace)?.transform;
-      if (!viewer) return;
       const firstPlacement = !placement.visible;
       const hitDistance = horizontalDirection(hitPoint, viewer);
       // Give floor placement room when the viewer is high above the miniature.
@@ -218,7 +216,16 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
       scene,
       camera,
       addAnchor: () => anchor,
-      update,
+      setAnimationLoop(renderFrame) {
+        // Three r132's renderer.setAnimationLoop restarts the window loop even
+        // after XR starts. Register only with the active XR session.
+        renderer.xr.setAnimationLoop((time, frame) => {
+          const pose = frame.getViewerPose(referenceSpace);
+          if (!pose?.views.length) return;
+          update(time, frame, pose.transform);
+          renderFrame();
+        });
+      },
       resetPlacement,
       adjustDistance(step) {
         if (!seeking) distanceChange += step * distanceStep;
@@ -276,6 +283,7 @@ function openPreview(signal) {
     scene,
     camera,
     addAnchor: () => anchor,
+    setAnimationLoop: renderFrame => renderer.setAnimationLoop(renderFrame),
     start() {
       anchor.onTargetFound?.();
     },
