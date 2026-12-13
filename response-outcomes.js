@@ -1,6 +1,7 @@
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
 import { loadGLTF } from "./libs/loader.js";
 import { allowsInteractionMotion } from "./avatar-motion.js";
+import { createParkWalk } from "./park-walk.js";
 
 const stories = {
   depression: {
@@ -66,6 +67,7 @@ export function createResponseOutcome(panel, condition, buildStage) {
 
     try {
       let model = stage?.model;
+      let walk;
       let duration = 8;
       if (!stage) {
         asset ??= loadGLTF(`./assets/outcomes/${condition}.glb`).catch(error => {
@@ -75,6 +77,7 @@ export function createResponseOutcome(panel, condition, buildStage) {
         const assetData = await asset;
         if (active !== run) return;
         model = assetData.scene.clone();
+        if (take === "Support") walk = createParkWalk(model);
         const clip = THREE.AnimationClip.findByName(assetData.animations, take);
         if (!clip) throw new Error(`Missing outcome animation: ${take}`);
         duration = clip.duration;
@@ -116,6 +119,7 @@ export function createResponseOutcome(panel, condition, buildStage) {
       function pose(time, delta) {
         chest.scale.y = chestHeight;
         run.mixer?.update(delta);
+        walk?.(time);
         stage?.sample(time, key, ambient);
         // A quiet breath and quick, irregular blinks layered over each take.
         chest.scale.y *= 1 + 0.012 * Math.sin(time * (supportive ? 1.65 : 2.25));
