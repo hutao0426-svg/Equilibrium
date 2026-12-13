@@ -1,3 +1,4 @@
+import { createDialogueAudio } from "./dialogue-audio.js";
 import { loadGLTF } from "./libs/loader.js";
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
 import { bindArTracking, pickSceneObject } from "./ar-tracking.js";
@@ -147,7 +148,6 @@ const questionnaireQuestions = [
 /* ----------------------------------------------------
    4. STATE & DOM REFERENCES
 ---------------------------------------------------- */
-let currentAudio = null;
 let currentDialogue = "";
 let labThought = thoughts[0];
 let currentResponseObj = null;
@@ -173,7 +173,6 @@ const bubble = document.getElementById("thoughtBubble");
 const dialogueCard = document.getElementById("dialogueCard");
 const speakerLabel = document.getElementById("speakerLabel");
 const avatarMoodPill = document.getElementById("avatarMoodPill");
-const soundwave = document.getElementById("soundwaveVisualizer");
 const dockHeaderTitle = document.getElementById("dockHeaderTitle");
 const questionnairePanel = document.getElementById("questionnairePanel");
 const responseLabArea = document.getElementById("responseLabArea");
@@ -201,113 +200,7 @@ const breathCircleProgress = document.getElementById("breathCircleProgress");
 const orbProgressPill = document.getElementById("orbProgressPill");
 const orbHint = document.getElementById("orbHint");
 
-/* ----------------------------------------------------
-   5. AUDIO & MALE VOICE SYNTHESIS
----------------------------------------------------- */
-let availableVoices = [];
-
-const loadVoices = () => {
-  if ("speechSynthesis" in window) {
-    availableVoices = window.speechSynthesis.getVoices();
-  }
-};
-loadVoices();
-if ("speechSynthesis" in window) {
-  window.speechSynthesis.onvoiceschanged = loadVoices;
-}
-
-const getBestMaleVoice = () => {
-  const voices = availableVoices.length > 0
-    ? availableVoices
-    : ("speechSynthesis" in window ? window.speechSynthesis.getVoices() : []);
-
-  if (!voices || voices.length === 0) return null;
-
-  const maleNames = ["david", "mark", "guy", "george", "christopher", "ryan", "james", "andrew", "brian", "male", "alex", "fred"];
-  const matchedMale = voices.find(
-    (v) => v.lang.startsWith("en") && maleNames.some((m) => v.name.toLowerCase().includes(m))
-  );
-  if (matchedMale) return matchedMale;
-
-  const femaleNames = ["zira", "samantha", "hazel", "susan", "female", "jenny", "aria", "victoria", "karen", "heera", "catherine"];
-  const nonFemale = voices.find(
-    (v) => v.lang.startsWith("en") && !femaleNames.some((f) => v.name.toLowerCase().includes(f))
-  );
-  if (nonFemale) return nonFemale;
-
-  return voices.find((v) => v.lang.startsWith("en")) || voices[0];
-};
-
-const stopDialogueAudio = () => {
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio.currentTime = 0;
-    currentAudio = null;
-  }
-  if (window.speechSynthesis) {
-    window.speechSynthesis.cancel();
-  }
-  if (dialogueCard) dialogueCard.classList.remove("speaking");
-  if (soundwave) soundwave.classList.remove("active");
-};
-
-const speakDialogue = (text) => {
-  if (isAudioMuted || !("speechSynthesis" in window)) {
-    stopDialogueAudio();
-    return;
-  }
-
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "en-US";
-  utterance.rate = 0.94;
-  utterance.pitch = 0.85;
-
-  const maleVoice = getBestMaleVoice();
-  if (maleVoice) utterance.voice = maleVoice;
-
-  utterance.onend = () => {
-    if (dialogueCard) dialogueCard.classList.remove("speaking");
-    if (soundwave) soundwave.classList.remove("active");
-  };
-
-  utterance.onerror = () => {
-    if (dialogueCard) dialogueCard.classList.remove("speaking");
-    if (soundwave) soundwave.classList.remove("active");
-  };
-
-  window.speechSynthesis.speak(utterance);
-};
-
-const playDialogueAudio = (dialogueText) => {
-  if (!dialogueText || isAudioMuted) return;
-
-  stopDialogueAudio();
-
-  if (dialogueCard) dialogueCard.classList.add("speaking");
-  if (soundwave) soundwave.classList.add("active");
-
-  const audioSrc = dialogueAudioMap[dialogueText];
-
-  if (audioSrc) {
-    const audio = new Audio(audioSrc);
-    currentAudio = audio;
-
-    audio.onended = () => {
-      if (dialogueCard) dialogueCard.classList.remove("speaking");
-      if (soundwave) soundwave.classList.remove("active");
-      currentAudio = null;
-    };
-
-    audio.onerror = () => speakDialogue(dialogueText);
-
-    const playPromise = audio.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(() => speakDialogue(dialogueText));
-    }
-  } else {
-    speakDialogue(dialogueText);
-  }
-};
+const { playDialogueAudio, stopDialogueAudio } = createDialogueAudio(dialogueAudioMap, () => isAudioMuted);
 
 const setDialogue = (text, speaker = "Avatar Thought", mood = "Anxious") => {
   currentDialogue = text;

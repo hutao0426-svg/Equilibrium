@@ -35,7 +35,7 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
   try {
     session = await navigator.xr.requestSession("immersive-ar", {
       requiredFeatures: ["hit-test", "dom-overlay"],
-      domOverlay: { root: document.body }
+      domOverlay: { root: document.getElementById("activityOverlay") }
     });
   } catch (error) {
     if (error.name === "NotSupportedError") {
@@ -47,6 +47,12 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
   let renderer;
   let hitSource;
   let reticle;
+  if (signal.aborted) {
+    await session.end();
+    throw new Error("AR session ended.");
+  }
+  const closePendingSession = () => session.end().catch(() => {});
+  signal.addEventListener("abort", closePendingSession, { once: true });
   const dispose = () => {
     renderer?.setAnimationLoop(null);
     renderer?.dispose();
@@ -55,6 +61,7 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
     reticle?.material.dispose();
   };
   const handleEnd = () => {
+    signal.removeEventListener("abort", closePendingSession);
     queueMicrotask(dispose);
     onEnd();
   };
@@ -86,16 +93,17 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
     }
 
     resizeSurfaceCanvas();
-    document.body.prepend(canvas);
     const nativeScale = globalThis.XRWebGLLayer?.getNativeFramebufferScaleFactor?.(session);
     if (Number.isFinite(nativeScale) && nativeScale > 1) {
       renderer.xr.setFramebufferScaleFactor(Math.min(nativeScale, maximumXrRenderScale));
     }
     await renderer.xr.setSession(session);
     if (signal.aborted) throw new Error("AR session ended.");
-    // Native XR layers already composite the scene under the DOM overlay.
-    // Only viewers that render to the default framebuffer need a visible canvas.
-    if (renderer.xr.getBaseLayer()?.framebuffer !== null) canvas.style.opacity = "0";
+    // Keep the XR image out of the controls overlay. A native layer presents
+    // its own framebuffer, while canvas viewers need one visible drawing surface.
+    if (renderer.xr.getBaseLayer()?.framebuffer === null && !canvas.isConnected) {
+      document.body.prepend(canvas);
+    }
     renderer.xr.setFoveation(0);
     resizeSurfaceCanvas();
     window.addEventListener("resize", resizeSurfaceCanvas, { signal });
@@ -107,6 +115,7 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
       hitSource.cancel();
       throw new Error("AR session ended.");
     }
+    signal.removeEventListener("abort", closePendingSession);
 
     const scene = new THREE.Scene();
     const placement = new THREE.Group();
@@ -233,11 +242,13 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
       start: resetPlacement,
       async stop() {
         if (signal.aborted) return;
+        renderer.xr.setAnimationLoop(null);
         hitSource.cancel();
         await session.end();
       }
     };
   } catch (error) {
+    signal.removeEventListener("abort", closePendingSession);
     if (!signal.aborted) {
       session.removeEventListener("end", handleEnd);
       await session.end().catch(() => {});
@@ -385,6 +396,14 @@ export function bindArTracking(startApp, resetApp) {
   }
 
   startButton.addEventListener("click", start);
+
+  window.addEventListener("pagehide", () => {
+    const run = activeRun;
+    if (!run) return;
+    const stopping = run.tracking?.stop();
+    finish(run);
+    stopping?.catch(error => console.error("Could not close the scene:", error));
+  });
 
   distanceControls.querySelectorAll("[data-distance-step]").forEach(button => {
     button.addEventListener("click", () => {

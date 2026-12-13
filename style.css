@@ -915,8 +915,15 @@ body:not([data-ar-mode="surface"]) > .ar-surface-canvas {
     display: none;
 }
 
-body:xr-overlay {
+body[data-ar-mode="surface"],
+#activityOverlay:xr-overlay {
     background: transparent;
+}
+
+body[data-ar-mode="surface"] #activityOverlay {
+    position: fixed;
+    inset: 0;
+    touch-action: none;
 }
 
 .ar-exit-btn {

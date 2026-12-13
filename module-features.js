@@ -37,7 +37,7 @@ function createDialog(id, title) {
   const heading = dialog.querySelector("h2");
   heading.id = id;
   heading.textContent = title;
-  document.body.append(dialog);
+  document.getElementById("activityOverlay").append(dialog);
   return [dialog, dialog.querySelector(".module-dialog-content")];
 }
 
