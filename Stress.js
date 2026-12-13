@@ -140,9 +140,36 @@ const orbDataList = [
   { pos: [0, 0.35, 0.18], color: 0xfbbf24, label: "Difficulty Winding Down", reply: "I keep thinking about work at bedtime. Writing down tomorrow's first task helps me put the list aside for tonight." }
 ];
 
+// Local rotations in degrees layered over the seated Blender animation.
+const stressGestures = {
+  calm: [2.6, {
+    UpperBody: [[0,0,0], [1,0,0], [-3,0,-1], [-6,0,-1], [-5,0,0], [-2,0,0], [0,0,0]],
+    Head: [[0,0,0], [-2,4,1], [-5,5,2], [2,4,3], [-2,2,1], [-1,1,0], [0,0,0]],
+    RightForearm: [[0,0,0], [-1,0,0], [-4,1,1], [-5,2,2], [-3,1,1], [-1,0,0], [0,0,0]]
+  }],
+  ground: [2.4, {
+    UpperBody: [[0,0,0], [2,0,1], [-2,-3,-2], [-4,2,2], [-5,0,1], [-2,0,0], [0,0,0]],
+    Head: [[0,0,0], [4,-4,1], [-2,-7,-1], [-4,5,3], [-1,3,1], [0,1,0], [0,0,0]]
+  }],
+  withdraw: [2.5, {
+    UpperBody: [[0,0,0], [0,0,0], [2,-2,-1], [4,-3,-2], [3,-2,-2], [2,-1,-1], [0,0,0]],
+    Head: [[0,0,0], [2,-6,-2], [7,-9,-4], [12,-7,-5], [10,-6,-4], [6,-4,-2], [0,0,0]]
+  }],
+  startle: [2.3, {
+    UpperBody: [[0,0,0], [-4,1,1], [1,1,1], [3,0,1], [3,0,1], [1,0,0], [0,0,0]],
+    Head: [[0,0,0], [-6,3,1], [1,-1,0], [8,-4,1], [8,-4,1], [3,-2,0], [0,0,0]],
+    RightForearm: [[0,0,0], [-6,0,1], [-5,0,1], [-3,0,0], [-3,0,0], [-1,0,0], [0,0,0]]
+  }],
+  breath: [3, {
+    UpperBody: [[0,0,0], [-2,0,0], [-4,0,0], [-4,0,0], [-3,0,0], [-1,0,0], [0,0,0]],
+    Head: [[0,0,0], [-1,0,0], [-3,0,0], [-3,0,0], [-2,0,0], [-1,0,0], [0,0,0]]
+  }]
+};
+
 initializeWorkplaceAr({
   name: "Stress",
   avatarPath: "./assets/models/stress-avatar.glb",
+  avatarMotion: { gestureOverrides: stressGestures, freezeIdleForReducedMotion: true },
   environmentPath: "./assets/scenes/stress-workstation.glb",
   thoughts,
   dialogueAudioMap,

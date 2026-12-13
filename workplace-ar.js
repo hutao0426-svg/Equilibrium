@@ -8,6 +8,7 @@ import { allowsInteractionMotion, animateInteractionUi, createAvatarMotion, resp
 export function initializeWorkplaceAr({
   name,
   avatarPath,
+  avatarMotion,
   environmentPath,
   thoughts,
   dialogueAudioMap = {},
@@ -776,7 +777,7 @@ export function initializeWorkplaceAr({
     avatar.scene.position.set(0, -0.4, 0);
     avatar.scene.rotation.y = -Math.PI / 2;
 
-    motion = createAvatarMotion(avatar);
+    motion = createAvatarMotion(avatar, avatarMotion);
 
     avatar.scene.updateMatrixWorld(true);
     return avatar;

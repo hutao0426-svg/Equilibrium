@@ -38,12 +38,14 @@ const gestures = {
   }]
 };
 
-export function createAvatarMotion(avatar, { boneNames = {}, strength = 1 } = {}) {
+export function createAvatarMotion(avatar, {
+  boneNames = {}, strength = 1, gestureOverrides = {}, freezeIdleForReducedMotion = false
+} = {}) {
   const mixer = new THREE.AnimationMixer(avatar.scene);
-  avatar.animations.forEach(clip => mixer.clipAction(clip).play());
+  const idleActions = avatar.animations.map(clip => mixer.clipAction(clip).play());
 
   // These tracks add small local rotations over the Blender idle.
-  const actions = Object.fromEntries(Object.entries(gestures).map(([name, [duration, poses]]) => {
+  const actions = Object.fromEntries(Object.entries({ ...gestures, ...gestureOverrides }).map(([name, [duration, poses]]) => {
     const tracks = Object.entries(poses).map(([node, angles]) => {
       const times = angles.map((_, index) => duration * index / (angles.length - 1));
       const rotations = angles.flatMap(([x,y,z]) =>
@@ -58,6 +60,7 @@ export function createAvatarMotion(avatar, { boneNames = {}, strength = 1 } = {}
   }));
   let reaction;
   const breath = actions.breath;
+  const breathLength = breath.getClip().duration;
 
   return {
     react(name) {
@@ -68,12 +71,19 @@ export function createAvatarMotion(avatar, { boneNames = {}, strength = 1 } = {}
       reaction = next;
     },
     update(delta, breathProgress) {
+      if (freezeIdleForReducedMotion) {
+        for (const idle of idleActions) {
+          idle.paused = reducedMotion.matches;
+          if (idle.paused) idle.time = 0;
+        }
+        if (reducedMotion.matches) reaction?.stop();
+      }
       if (!reducedMotion.matches && breathProgress > 0) {
         if (!breath.isScheduled()) {
           breath.reset().play();
           breath.paused = true;
         }
-        breath.time = breathDuration * breathProgress;
+        breath.time = breathLength * breathProgress;
       } else if (breath.isScheduled()) {
         breath.stop();
       }
