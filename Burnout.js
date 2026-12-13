@@ -7,6 +7,17 @@ const thoughts = [
   "The deadlines keep changing, and I don't know which tasks can wait."
 ];
 
+const dialogueAudioMap = {
+  "I used to finish the workday tired. Lately I feel drained before it even starts.": "./assets/audio/burnout-thought-1.mp3",
+  "I used to care about this project. Now I just want to get through the day.": "./assets/audio/burnout-thought-2.mp3",
+  "Work I used to do confidently now feels out of reach.": "./assets/audio/burnout-thought-3.mp3",
+  "The deadlines keep changing, and I don't know which tasks can wait.": "./assets/audio/burnout-thought-4.mp3",
+  "I've felt this way for weeks. I guess I shouldn't bring it up again.": "./assets/audio/burnout-minimize-the-problem.mp3",
+  "I appreciate you asking. It's hard to talk about how drained I've been.": "./assets/audio/burnout-listen-and-validate.mp3",
+  "Yes. It would help to have a clear priority and a realistic deadline.": "./assets/audio/burnout-review-the-workload.mp3",
+  "Now I'm worried that asking for help will make me look unreliable.": "./assets/audio/burnout-demand-more.mp3",
+};
+
 const questionnaireQuestions = [
   {
     category: "Energy at Work",
@@ -221,6 +232,7 @@ initializeWorkplaceAr({
   avatarPath: "./assets/models/burnout-avatar.glb",
   environmentPath: "./assets/scenes/burnout-break-room.glb",
   thoughts,
+  dialogueAudioMap,
   questionnaireQuestions,
   interactiveResponses,
   initialMood: "Drained",
