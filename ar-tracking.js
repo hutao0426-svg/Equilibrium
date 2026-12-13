@@ -6,9 +6,13 @@ const maximumXrRenderScale = 1.4;
 const screenRay = new THREE.Raycaster();
 const screenPoint = new THREE.Vector2();
 
-export function pickSceneObject({ camera, renderer }, { clientX, clientY }, objects) {
-  const inAr = renderer.xr.isPresenting;
-  const viewCamera = inAr ? renderer.xr.getCamera().cameras[0] : camera;
+export function getViewCamera({ camera, renderer }) {
+  return renderer.xr.isPresenting && renderer.xr.enabled ? renderer.xr.getCamera().cameras[0] : camera;
+}
+
+export function pickSceneObject(tracking, { clientX, clientY }, objects) {
+  const { renderer } = tracking;
+  const viewCamera = getViewCamera(tracking);
   if (!viewCamera) return;
 
   const canvas = renderer.domElement.getBoundingClientRect();
@@ -17,7 +21,7 @@ export function pickSceneObject({ camera, renderer }, { clientX, clientY }, obje
   screenPoint.set(2 * (clientX - canvas.left) / width - 1, 1 - 2 * (clientY - canvas.top) / height);
 
   // Three r132 updates the XR view's projection but leaves its inverse stale.
-  if (inAr) viewCamera.projectionMatrixInverse.copy(viewCamera.projectionMatrix).invert();
+  if (viewCamera !== tracking.camera) viewCamera.projectionMatrixInverse.copy(viewCamera.projectionMatrix).invert();
   screenRay.setFromCamera(screenPoint, viewCamera);
   return screenRay.intersectObjects(objects, false)[0]?.object;
 }
@@ -64,12 +68,10 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
   session.addEventListener("end", handleEnd, { once: true });
 
   try {
-    // Three r132 reads the clipping range from this camera. Only the XR
-    // session supplies the actual view and projection, including on resize.
-    const camera = new THREE.Camera();
-    camera.near = 0.01;
-    camera.far = 20;
-    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    // PerspectiveCamera also lets Raycaster use the exact handheld view.
+    // The projection and transform below come exclusively from XR.
+    const camera = new THREE.PerspectiveCamera(70, 1, 0.01, 20);
+    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: false });
     renderer.outputEncoding = THREE.sRGBEncoding;
     const canvas = renderer.domElement;
     canvas.className = "ar-surface-canvas";
@@ -99,9 +101,11 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
     if (signal.aborted) throw new Error("AR session ended.");
     // Keep the XR image out of the controls overlay. A native layer presents
     // its own framebuffer, while canvas viewers need one visible drawing surface.
-    if (renderer.xr.getBaseLayer()?.framebuffer === null && !canvas.isConnected) {
+    const canvasLayer = renderer.xr.getBaseLayer()?.framebuffer === null;
+    if (canvasLayer && !canvas.isConnected) {
       document.body.prepend(canvas);
     }
+    session.updateRenderState({ depthNear: camera.near, depthFar: camera.far });
     renderer.xr.setFoveation(0);
     resizeSurfaceCanvas();
     window.addEventListener("resize", resizeSurfaceCanvas, { signal });
@@ -141,10 +145,13 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
     let placementRange;
     let distanceChange = 0;
     let seeking = true;
+    let initialized = false;
     let stableSince = null;
 
     function resetPlacement() {
       seeking = true;
+      placement.visible = false;
+      reticle.visible = false;
       distanceChange = 0;
       stableSince = null;
       showPlacement(surfaceHint);
@@ -237,7 +244,6 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
       }
       if (time - stableSince < 450) return;
 
-      const firstPlacement = !placement.visible;
       horizontalDirection(hitPoint, viewer);
       // Place at the reticle. Moving a nearby tabletop hit out to a fixed
       // distance can put it completely above a downward-facing phone's view.
@@ -254,7 +260,36 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
       reticle.visible = false;
       seeking = false;
       showPlacement("");
-      if (firstPlacement) anchor.onTargetFound?.();
+      if (!initialized) {
+        initialized = true;
+        anchor.onTargetFound?.();
+      }
+    }
+
+    // XRManager still owns the session, framebuffer and frame timing. On a
+    // phone, bypass its ArrayCamera draw loop and render one full-size view.
+    // Native headsets with separate left/right views still use both eyes.
+    const viewport = new THREE.Vector4();
+    function prepareView(views) {
+      const stereo = !canvasLayer && views.length === 2 &&
+        views[0].eye === "left" && views[1].eye === "right";
+      renderer.xr.enabled = stereo;
+      camera.matrixAutoUpdate = stereo;
+      if (stereo) return;
+
+      const view = views[0];
+      camera.matrix.fromArray(view.transform.matrix);
+      camera.matrix.decompose(camera.position, camera.quaternion, camera.scale);
+      camera.matrixWorldNeedsUpdate = true;
+      camera.updateMatrixWorld(true);
+      camera.projectionMatrix.fromArray(view.projectionMatrix);
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+      if (canvasLayer) {
+        viewport.set(0, 0, canvas.width, canvas.height);
+      } else {
+        viewport.copy(renderer.xr.getCamera().cameras[0].viewport);
+      }
+      renderer.state.viewport(viewport);
     }
 
     return {
@@ -270,7 +305,11 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
         renderer.xr.setAnimationLoop((time, frame) => {
           if (signal.aborted || !renderer.xr.isPresenting || !frame || (frame.session && frame.session !== session)) return;
           const pose = frame.getViewerPose(referenceSpace);
-          if (!pose?.views.length) return;
+          if (!pose?.views.length) {
+            renderer.clear();
+            return;
+          }
+          prepareView(pose.views);
           update(time, frame, pose);
           renderFrame();
         });
@@ -280,6 +319,11 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
         if (!seeking) distanceChange += step;
       },
       start() {
+        // These small dioramas are placed as a unit. Avoid rejecting the
+        // individual animated body parts and orbs against stale XR bounds.
+        content.traverse(object => {
+          if (object.isMesh) object.frustumCulled = false;
+        });
         // Measure once in model space, before placement or drag rotation.
         const bounds = new THREE.Box3().setFromObject(content);
         radius = bounds.isEmpty() ? 1 : Math.hypot(

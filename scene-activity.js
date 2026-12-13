@@ -1,5 +1,5 @@
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
-import { pickSceneObject } from "./ar-tracking.js";
+import { getViewCamera, pickSceneObject } from "./ar-tracking.js";
 import { allowsInteractionMotion } from "./avatar-motion.js";
 
 const accent = 0xfcc879;
@@ -273,7 +273,7 @@ export function createSceneActivity(anchor, tracking, condition, onChange) {
       phase += delta;
       const step = steps[Math.min(current, steps.length - 1)];
       orb.position.y = step.orb[1] + (moving && current < steps.length ? Math.sin(phase * 2.8) * 0.016 : 0);
-      const camera = tracking.renderer.xr.isPresenting ? tracking.renderer.xr.getCamera().cameras[0] : tracking.camera;
+      const camera = getViewCamera(tracking);
       if (camera) {
         camera.getWorldQuaternion(worldRotation);
         group.getWorldQuaternion(inverseParentRotation).invert();
