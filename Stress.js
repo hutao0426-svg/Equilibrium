@@ -10,9 +10,20 @@ const thoughts = [
   "I can't switch off my brain even when I lie down."
 ];
 
-// Optional: map custom recorded MP3 files here when ready
 const dialogueAudioMap = {
-  // "My deadlines keep piling up and I can't keep up.": "./assets/audio/stress_thought1.mp3",
+  "My deadlines keep piling up and I can't keep up.": "./assets/audio/stress-thought-1.mp3",
+  "My shoulders are stiff and I've had a headache all day.": "./assets/audio/stress-thought-2.mp3",
+  "Even small noises make me snap right now.": "./assets/audio/stress-thought-3.mp3",
+  "I can't switch off my brain even when I lie down.": "./assets/audio/stress-thought-4.mp3",
+  "I feel some pressure about the deadline, but it’s helping me focus. I expect it to ease once I finish.": "./assets/audio/stress-short-term-stress.mp3",
+  "Work has been intense for weeks. I can't switch off my brain even when I lie down.": "./assets/audio/stress-recovery.mp3",
+  "Okay... I didn't even notice how tense my shoulders were.": "./assets/audio/stress-quick-break.mp3",
+  "Great... Now I feel guilty on top of being completely drained.": "./assets/audio/stress-compare-and-dismiss.mp3",
+  "Really? Just sharing the load feels like a huge relief.": "./assets/audio/stress-share-the-load.mp3",
+  "I'm trying as fast as I can... Pushing harder makes me freeze up.": "./assets/audio/stress-rush-harder.mp3",
+  "My shoulders have been tense all day. A short break away from the desk gives me a chance to loosen up.": "./assets/audio/stress-muscle-tension.mp3",
+  "I keep thinking about work at bedtime. Writing down tomorrow's first task helps me put the list aside for tonight.": "./assets/audio/stress-winding-down.mp3",
+  "My shoulders feel much lighter now. Thank you.": "./assets/audio/stress-release.mp3",
 };
 
 /* ----------------------------------------------------
