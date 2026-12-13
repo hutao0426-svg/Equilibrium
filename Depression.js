@@ -1162,6 +1162,7 @@ const startApp = async (tracking) => {
     motion?.update(delta, isSunlightOn ? 0 : sunProgress);
     sceneActivity?.update(delta);
     renderer.render(scene, camera);
+    responseOutcome.update(delta);
   });
 };
 

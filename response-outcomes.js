@@ -29,7 +29,7 @@ const stories = {
   }
 };
 
-export function createResponseOutcome(panel, condition) {
+export function createResponseOutcome(panel, condition, buildStage) {
   const section = panel.querySelector(".response-outcome");
   const viewport = section.querySelector(".response-outcome-viewport");
   const caption = section.querySelector(".response-outcome-caption");
@@ -40,7 +40,7 @@ export function createResponseOutcome(panel, condition) {
 
   function stop() {
     if (!active) return;
-    cancelAnimationFrame(active.frame);
+    active.restore?.();
     active.resize?.disconnect();
     active.mixer?.stopAllAction();
     active = null;
@@ -50,12 +50,13 @@ export function createResponseOutcome(panel, condition) {
     viewport.replaceChildren();
   }
 
-  async function show(category) {
+  async function show(category, id) {
     stop();
-    const run = { category };
+    const run = { category, id };
     active = run;
     const take = category === "pitfall" ? "Pressure" : "Support";
-    const beats = stories[condition][take];
+    const stage = buildStage?.(id);
+    const beats = stage?.beats ?? stories[condition][take];
     const moving = allowsInteractionMotion();
     const summary = beats.map(([, line]) => line).join(" ");
     caption.textContent = moving ? beats[0][1] : summary;
@@ -64,20 +65,30 @@ export function createResponseOutcome(panel, condition) {
     panel.closest("#ui-panel").scrollTop = 0;
 
     try {
-      asset ??= loadGLTF(`./assets/outcomes/${condition}.glb`).catch(error => {
-        asset = null;
-        throw error;
-      });
-      const { scene: model, animations } = await asset;
-      if (active !== run) return;
-
-      const clip = THREE.AnimationClip.findByName(animations, take);
-      if (!clip) throw new Error(`Missing outcome animation: ${take}`);
+      let model = stage?.model;
+      let duration = 8;
+      if (!stage) {
+        asset ??= loadGLTF(`./assets/outcomes/${condition}.glb`).catch(error => {
+          asset = null;
+          throw error;
+        });
+        const assetData = await asset;
+        if (active !== run) return;
+        model = assetData.scene.clone();
+        const clip = THREE.AnimationClip.findByName(assetData.animations, take);
+        if (!clip) throw new Error(`Missing outcome animation: ${take}`);
+        duration = clip.duration;
+        run.mixer = new THREE.AnimationMixer(model);
+        const action = run.mixer.clipAction(clip).setLoop(THREE.LoopOnce, 1);
+        action.clampWhenFinished = true;
+        action.play();
+      }
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x202a37);
       const supportive = take === "Support";
-      scene.add(model, new THREE.HemisphereLight(0xfff5df, 0x899db9, 0.95));
+      const ambient = new THREE.HemisphereLight(0xfff5df, 0x899db9, 0.95);
+      scene.add(model, ambient);
       const key = new THREE.DirectionalLight(supportive ? 0xffefda : 0xd0ddf5, supportive ? 1.2 : 0.85);
       key.position.set(-3, 5, 4);
       scene.add(key);
@@ -87,17 +98,30 @@ export function createResponseOutcome(panel, condition) {
       camera.lookAt(0, 1.17, 0);
       renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.outputEncoding = THREE.sRGBEncoding;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      if (!stage) renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.domElement.className = "response-outcome-canvas";
       viewport.append(renderer.domElement);
 
-      const mixer = new THREE.AnimationMixer(model);
-      run.mixer = mixer;
-      const action = mixer.clipAction(clip).setLoop(THREE.LoopOnce, 1);
-      action.clampWhenFinished = true;
-      action.play();
-
+      const eyes = [];
+      model.traverse(node => {
+        if (/^(Eye|Pupil)\d*$/.test(node.name)) eyes.push([node, node.scale.y]);
+      });
+      const chest = model.getObjectByName("UpperBody");
+      const chestHeight = chest.scale.y;
+      run.restore = () => {
+        chest.scale.y = chestHeight;
+        for (const [eye, height] of eyes) eye.scale.y = height;
+      };
+      function pose(time, delta) {
+        chest.scale.y = chestHeight;
+        run.mixer?.update(delta);
+        stage?.sample(time, key, ambient);
+        // A quiet breath and quick, irregular blinks layered over each take.
+        chest.scale.y *= 1 + 0.012 * Math.sin(time * (supportive ? 1.65 : 2.25));
+        const blink = Math.min(...[1.16, 3.93, 6.68].map(t => Math.abs(time - t)));
+        for (const [eye, height] of eyes) eye.scale.y = height * THREE.MathUtils.clamp(blink / 0.095, 0.08, 1);
+      }
       const render = () => renderer.render(scene, camera);
       const resize = () => {
         if (active !== run) return;
@@ -110,47 +134,31 @@ export function createResponseOutcome(panel, condition) {
       run.resize.observe(viewport);
 
       if (!moving) {
-        mixer.update(clip.duration);
+        pose(duration, duration);
         resize();
         return;
       }
 
-      mixer.update(0);
+      pose(0, 0);
       resize();
-      let lastFrame;
+      // Follow the activity's frame clock. Window RAF can suspend in immersive AR.
       let time = 0;
       let beat = 0;
-      const tick = timestamp => {
-        if (active !== run) return;
-        const delta = Math.min((timestamp - (lastFrame ?? timestamp)) / 1000, clip.duration - time);
-        lastFrame = timestamp;
+      run.tick = elapsed => {
+        const delta = Math.min(elapsed, 0.1, duration - time);
         time += delta;
-        mixer.update(delta);
+        pose(time, delta);
         if (beat + 1 < beats.length && time >= beats[beat + 1][0]) {
           caption.textContent = beats[++beat][1];
         }
         render();
-        if (time < clip.duration) {
-          run.frame = requestAnimationFrame(tick);
-        } else {
+        if (time >= duration) {
           run.finished = true;
           playback.textContent = "Replay scene";
         }
       };
-      run.toggle = () => {
-        run.paused = !run.paused;
-        if (run.paused) {
-          cancelAnimationFrame(run.frame);
-          playback.textContent = "Resume scene";
-        } else {
-          lastFrame = undefined;
-          run.frame = requestAnimationFrame(tick);
-          playback.textContent = "Pause scene";
-        }
-      };
       playback.textContent = "Pause scene";
       playback.hidden = false;
-      run.frame = requestAnimationFrame(tick);
     } catch (error) {
       if (active !== run) return;
       console.error("Could not play the response outcome", error);
@@ -162,9 +170,15 @@ export function createResponseOutcome(panel, condition) {
   }
 
   playback.addEventListener("click", () => {
-    if (active?.finished) show(active.category);
-    else active?.toggle?.();
+    if (active?.finished) show(active.category, active.id);
+    else if (active?.tick) {
+      active.paused = !active.paused;
+      playback.textContent = active.paused ? "Resume scene" : "Pause scene";
+    }
   });
 
-  return { show, stop };
+  function update(delta) {
+    if (active && !active.finished && !active.paused) active.tick?.(delta);
+  }
+  return { show, stop, update };
 }

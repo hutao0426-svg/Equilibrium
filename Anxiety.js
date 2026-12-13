@@ -1027,6 +1027,7 @@ const startApp = async (tracking) => {
     motion?.update(delta, breathProgress);
     sceneActivity?.update(delta);
     renderer.render(scene, camera);
+    responseOutcome.update(delta);
   });
 };
 

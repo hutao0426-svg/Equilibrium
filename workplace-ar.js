@@ -1,3 +1,5 @@
+import { createResponseOutcome } from "./response-outcomes.js";
+import { createWorkplaceOutcome } from "./workplace-outcome.js";
 import { createDialogueAudio } from "./dialogue-audio.js";
 import { loadGLTF } from "./libs/loader.js";
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
@@ -57,6 +59,12 @@ export function initializeWorkplaceAr({
   const responseLabArea = document.getElementById("responseLabArea");
   const choices = document.getElementById("choices");
   const impactPanel = document.getElementById("impactPanel");
+  let workplaceScene;
+  const responseOutcome = createResponseOutcome(impactPanel, name.toLowerCase(), id => workplaceScene(id));
+  function hideResponseImpact() {
+    responseOutcome.stop();
+    impactPanel.style.display = "none";
+  }
   const impactText = document.getElementById("impactText");
   const infoPanel = document.getElementById("infoPanel");
   const trackingPill = document.getElementById("trackingPill");
@@ -132,7 +140,7 @@ export function initializeWorkplaceAr({
     motion?.react("thought");
 
     if (questionnairePanel) questionnairePanel.style.display = "none";
-    if (impactPanel) impactPanel.style.display = "none";
+    hideResponseImpact();
     if (responseLabArea) responseLabArea.style.display = "block";
     if (choices) choices.style.display = "flex";
 
@@ -328,7 +336,7 @@ export function initializeWorkplaceAr({
     resetSceneLighting();
 
     if (responseLabArea) responseLabArea.style.display = "none";
-    if (impactPanel) impactPanel.style.display = "none";
+    hideResponseImpact();
     if (nextThoughtBtnQuick) nextThoughtBtnQuick.style.display = "none";
 
     if (dockHeaderTitle) dockHeaderTitle.textContent = "📋 Step 1: Quick Check";
@@ -483,7 +491,7 @@ export function initializeWorkplaceAr({
     if (dockHeaderTitle) dockHeaderTitle.textContent = "💬 Step 2: Response Lab";
 
     if (questionnairePanel) questionnairePanel.style.display = "none";
-    if (impactPanel) impactPanel.style.display = "none";
+    hideResponseImpact();
     if (responseLabArea) responseLabArea.style.display = "block";
     if (choices) choices.style.display = "flex";
     if (nextThoughtBtnQuick) nextThoughtBtnQuick.style.display = "inline-flex";
@@ -543,6 +551,7 @@ export function initializeWorkplaceAr({
     if (responseLabArea) responseLabArea.style.display = "none";
     if (impactPanel) {
       impactPanel.style.display = "block";
+      responseOutcome.show(resp.category, resp.id);
       animateInteractionUi(impactPanel);
 
       const titleEl = document.getElementById("impactStrategyTitle");
@@ -597,7 +606,7 @@ export function initializeWorkplaceAr({
       stopDialogueAudio();
       resetSceneLighting();
 
-      if (impactPanel) impactPanel.style.display = "none";
+      hideResponseImpact();
       if (responseLabArea) responseLabArea.style.display = "block";
       if (choices) choices.style.display = "flex";
 
@@ -620,7 +629,7 @@ export function initializeWorkplaceAr({
   if (reviewAssessmentBtn) {
     reviewAssessmentBtn.addEventListener("click", () => {
       if (responseLabArea) responseLabArea.style.display = "none";
-      if (impactPanel) impactPanel.style.display = "none";
+      hideResponseImpact();
       if (questionnairePanel) {
         questionnairePanel.style.display = "block";
         questionnairePanel.innerHTML = `
@@ -825,6 +834,8 @@ export function initializeWorkplaceAr({
     ]);
 
     if (signal.aborted) return;
+    // Snapshot the rig before the main activity starts animating it.
+    workplaceScene = createWorkplaceOutcome(name, avatar.scene.clone(), customScene.scene.clone());
     setupAnchor(tracking, avatar, customScene);
     enableTouchControls(tracking);
 
@@ -890,6 +901,7 @@ export function initializeWorkplaceAr({
       motion?.update(delta, unwindProgress);
       sceneActivity?.update(delta);
       renderer.render(scene, camera);
+      responseOutcome.update(delta);
     });
   };
 
@@ -900,6 +912,7 @@ export function initializeWorkplaceAr({
 
   const arTracking = bindArTracking(startApp, () => {
     recap.reset();
+    workplaceScene = null;
     refreshOrbButtons = null;
     clock.stop();
     stopDialogueAudio();
@@ -922,7 +935,7 @@ export function initializeWorkplaceAr({
     if (arActionBar) arActionBar.style.display = "none";
     resetActivity?.();
     if (questionnairePanel) questionnairePanel.style.display = "none";
-    if (impactPanel) impactPanel.style.display = "none";
+    hideResponseImpact();
     if (responseLabArea) responseLabArea.style.display = "none";
     if (bubble) bubble.textContent = "Start AR to place the scene.";
   });
