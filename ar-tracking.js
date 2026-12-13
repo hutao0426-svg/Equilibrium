@@ -143,6 +143,8 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
     const trial = new THREE.Vector3();
     let radius;
     let placementRange;
+    let fittedScale = 1;
+    let sizeFactor = 1;
     let distanceChange = 0;
     let seeking = true;
     let initialized = false;
@@ -251,8 +253,9 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
       placementRange = hitPoint.distanceTo(viewer.position);
       const halfWidth = placementRange / Math.abs(view.projectionMatrix[0]);
       const halfHeight = placementRange / Math.abs(view.projectionMatrix[5]);
-      placement.scale.setScalar(Math.min(1, placementRange * 0.6 / radius, halfWidth / radius,
-        halfHeight * 0.28 / content.position.y));
+      fittedScale = Math.min(1, placementRange * 0.6 / radius, halfWidth / radius,
+        halfHeight * 0.28 / content.position.y);
+      placement.scale.setScalar(fittedScale * sizeFactor);
       // The avatars already turn 90 degrees within the scene.
       placement.rotation.y = Math.atan2(-direction.x, -direction.z) + Math.PI / 2;
       content.rotation.set(0, 0, 0);
@@ -315,6 +318,11 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
         });
       },
       resetPlacement,
+      setSize(factor) {
+        // Scale around the floor contact, outside the avatar's entrance animation.
+        sizeFactor = factor;
+        placement.scale.setScalar(fittedScale * factor);
+      },
       adjustDistance(step) {
         if (!seeking) distanceChange += step;
       },
@@ -387,6 +395,10 @@ function openPreview(signal) {
     camera,
     addAnchor: () => anchor,
     setAnimationLoop: renderFrame => renderer.setAnimationLoop(renderFrame),
+    setSize(factor) {
+      camera.zoom = factor;
+      camera.updateProjectionMatrix();
+    },
     start() {
       anchor.onTargetFound?.();
     },
@@ -414,6 +426,32 @@ export function bindArTracking(startApp, resetApp) {
   const distanceControls = document.getElementById("arDistanceControls");
   const orbHint = document.getElementById("orbHint");
   let activeRun;
+
+  const sizeControls = document.createElement("div");
+  sizeControls.className = "scene-size";
+  sizeControls.setAttribute("role", "group");
+  sizeControls.setAttribute("aria-label", "Scene size");
+  sizeControls.hidden = true;
+  sizeControls.innerHTML = `
+    <button type="button" aria-label="Make scene smaller">−</button>
+    <button type="button" title="Reset scene size" aria-live="polite">100%</button>
+    <button type="button" aria-label="Make scene larger">+</button>`;
+  document.getElementById("dockToggleArrow").before(sizeControls);
+  const [smaller, original, larger] = sizeControls.querySelectorAll("button");
+  let percent = 100;
+  function setSceneSize(value) {
+    percent = THREE.MathUtils.clamp(value, 50, 150);
+    activeRun?.tracking?.setSize(percent / 100);
+    original.textContent = percent + "%";
+    smaller.disabled = percent === 50;
+    larger.disabled = percent === 150;
+  }
+  sizeControls.addEventListener("click", event => {
+    event.stopPropagation();
+    if (event.target === original) setSceneSize(100);
+    if (event.target === smaller) setSceneSize(percent - 10);
+    if (event.target === larger) setSceneSize(percent + 10);
+  });
 
   function configurePreview() {
     document.title = document.title.replace("AR Demonstration", "3D Preview");
@@ -446,6 +484,7 @@ export function bindArTracking(startApp, resetApp) {
     placementStatus.textContent = message;
     placementStatus.hidden = !message;
     distanceControls.hidden = Boolean(message);
+    sizeControls.hidden = Boolean(message);
     trackingLabel.textContent = message ? "Find surface" : "Scene placed";
     trackingPill.classList.toggle("active", !message);
   };
@@ -458,6 +497,7 @@ export function bindArTracking(startApp, resetApp) {
     delete document.body.dataset.arMode;
     placementStatus.hidden = true;
     distanceControls.hidden = true;
+    sizeControls.hidden = true;
     exitButton.hidden = true;
     trackingLabel.textContent = previewPage ? "3D preview" : "AR ready";
     trackingPill.classList.remove("active");
@@ -490,8 +530,10 @@ export function bindArTracking(startApp, resetApp) {
         ? openPreview(signal)
         : await openSurfaceTracking(signal, () => finish(run), showPlacement);
       if (signal.aborted) return;
+      setSceneSize(100);
       await startApp(run.tracking);
       if (signal.aborted) return;
+      if (previewPage) sizeControls.hidden = false;
 
       resetButton.title = previewPage ? "Reset 3D scene view" : "Reposition scene";
       resetButton.setAttribute("aria-label", resetButton.title);
@@ -538,6 +580,7 @@ export function bindArTracking(startApp, resetApp) {
     reposition() {
       const resetPlacement = activeRun?.tracking?.resetPlacement;
       if (!resetPlacement) return false;
+      setSceneSize(100);
       resetPlacement();
       return true;
     }

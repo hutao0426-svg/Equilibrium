@@ -389,9 +389,13 @@ body {
 }
 
 #ui-panel.minimized {
-    max-height: 34px !important;
+    max-height: 52px !important;
     overflow: hidden !important;
     padding: 4px 10px !important;
+}
+
+#ui-panel.minimized > :not(.dock-header-bar) {
+    display: none !important;
 }
 
 #ui-panel::-webkit-scrollbar {
@@ -404,6 +408,8 @@ body {
 
 .dock-header-bar {
     display: flex;
+    flex-shrink: 0;
+    gap: 8px;
     justify-content: space-between;
     align-items: center;
     cursor: pointer;
@@ -421,6 +427,47 @@ body {
     display: flex;
     align-items: center;
     gap: 5px;
+    flex: 1;
+    min-width: 0;
+}
+
+.scene-size:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex: none;
+    background: #101a2c;
+    border: 1px solid rgba(var(--primary-rgb), 0.4);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.scene-size button {
+    min-width: 38px;
+    height: 36px;
+    padding: 0 4px;
+    background: transparent;
+    border: 0;
+    color: var(--primary-light);
+    font-weight: 700;
+    line-height: 1;
+    font-size: 1.15rem;
+    touch-action: manipulation;
+}
+
+.scene-size button:nth-child(2) {
+    min-width: 48px;
+    background: rgba(var(--primary-rgb), 0.12);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.scene-size button:disabled {
+    opacity: 0.35;
+}
+
+.scene-size button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
 }
 .dock-toggle-arrow {
     font-size: 0.75rem;
