@@ -27,24 +27,16 @@ const dialogueAudioMap = {
   "I'm exhausted no matter how much I sleep.": "./assets/audio/thought3.mp3",
   "I just want to stay in bed and hide away.": "./assets/audio/thought4.mp3",
 
-  // Response dialogues (Placeholder MP3s ready in assets/audio/)
+  // Response Lab dialogue
   "Thank you... It feels like a weight lifted knowing I don't have to pretend.": "./assets/audio/response1.mp3",
   "I would really like that. Having someone nearby without expectations feels comforting.": "./assets/audio/response2.mp3",
-  "Opening the window sounds nice... That feels like something I can actually manage.": "./assets/audio/response3.mp3",
-  "Reaching out felt terrifying alone... Having your help gives me real hope.": "./assets/audio/response4.mp3",
   "I guess you think I'm just dramatic... I shouldn't have said anything at all.": "./assets/audio/response5.mp3",
-  "I can barely stand up... Being told all that just makes me feel like a total failure.": "./assets/audio/response6.mp3",
   "I'm sorry for being a burden to everyone. I'll just keep quiet and disappear.": "./assets/audio/response7.mp3",
 
   // Orb and sunlight dialogue
   "I've felt down for a while. It helps when someone listens and gives me time to talk.": "./assets/audio/depression-low-mood.mp3",
   "I've stopped seeing friends lately. A quiet visit would feel more manageable than a big group.": "./assets/audio/depression-social-withdrawal.mp3",
-  "The warm light makes the room feel less heavy.": "./assets/audio/depression-sunlight.mp3",
-
-  // Legacy mappings for backward compatibility
-  "Thank you for listening.": "./assets/audio/response_support.mp3",
-  "Maybe I should take one small step today.": "./assets/audio/response_healthy.mp3",
-  "I guess I'll keep these feelings to myself.": "./assets/audio/response_ignore.mp3"
+  "The warm light makes the room feel less heavy.": "./assets/audio/depression-sunlight.mp3"
 };
 
 /* ----------------------------------------------------
