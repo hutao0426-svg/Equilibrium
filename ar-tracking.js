@@ -402,7 +402,7 @@ function openPreview(signal) {
 }
 
 export function bindArTracking(startApp, resetApp) {
-  const previewPage = new URLSearchParams(location.search).get("mode") === "preview";
+  let previewPage = new URLSearchParams(location.search).get("mode") === "preview";
   const startButton = document.getElementById("startArBtn");
   const intro = document.getElementById("introModal");
   const startStatus = document.getElementById("arStartStatus");
@@ -415,7 +415,7 @@ export function bindArTracking(startApp, resetApp) {
   const orbHint = document.getElementById("orbHint");
   let activeRun;
 
-  if (previewPage) {
+  function configurePreview() {
     document.title = document.title.replace("AR Demonstration", "3D Preview");
     intro.querySelector(".intro-brand-caption").textContent = "Without AR";
     startButton.textContent = "Start activity";
@@ -424,6 +424,23 @@ export function bindArTracking(startApp, resetApp) {
     document.getElementById("thoughtBubble").textContent = "Start the 3D preview to explore the scene.";
     document.getElementById("infoPanel").textContent = "Waiting for the 3D preview to start.";
   }
+  if (previewPage) configurePreview();
+
+  const previewLink = document.createElement("a");
+  const previewUrl = new URL(location.href);
+  previewUrl.searchParams.set("mode", "preview");
+  previewLink.href = previewUrl.href;
+  previewLink.className = "ar-preview-link";
+  previewLink.textContent = "Continue in 3D without a camera";
+  previewLink.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    // Keep the completed topic check and start the same module immediately.
+    history.replaceState(history.state, "", previewLink.href);
+    event.preventDefault();
+    previewPage = true;
+    configurePreview();
+    start();
+  });
 
   const showPlacement = message => {
     placementStatus.textContent = message;
@@ -451,6 +468,10 @@ export function bindArTracking(startApp, resetApp) {
     startButton.disabled = false;
     startStatus.textContent = message;
     activeRun = null;
+    if (message && !previewPage) {
+      startStatus.append(previewLink);
+      previewLink.scrollIntoView({ block: "nearest" });
+    }
   };
 
   async function start() {
