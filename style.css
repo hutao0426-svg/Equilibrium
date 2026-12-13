@@ -1068,6 +1068,21 @@ body[data-ar-mode] .nav-brand-title {
     line-height: 1.5;
 }
 
+[data-condition="burnout"] #videoModal .video-card {
+    max-height: 100%;
+    overflow-y: auto;
+}
+
+[data-condition="burnout"] details.ar-guide-copy {
+    max-height: none;
+}
+
+[data-condition="burnout"] .ar-guide-copy summary {
+    padding: 10px 0;
+    cursor: pointer;
+    color: var(--primary-light);
+}
+
 .ar-guide-copy p {
     margin: 0 0 8px;
 }
