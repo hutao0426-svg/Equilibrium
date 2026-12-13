@@ -1069,11 +1069,8 @@ const loadAvatarModel = async (signal) => {
 };
 
 const loadCustomScene = async () => {
-  const environment = await loadGLTF("./assets/scenes/bedroomwibu.glb");
-  const testScale = 0.2;
-  environment.scene.scale.set(testScale, testScale, testScale);
-  environment.scene.position.set(0, -0.4, -0.5);
-  environment.scene.rotation.y = -Math.PI;
+  const environment = await loadGLTF("./assets/scenes/depression-bedroom.glb");
+  environment.scene.position.y = -0.4;
 
   environment.scene.updateMatrixWorld(true);
   return environment;

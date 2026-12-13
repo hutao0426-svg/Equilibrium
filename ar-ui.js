@@ -1,6 +1,7 @@
 (() => {
     const videoModal = document.getElementById("videoModal");
     const guideVideo = document.getElementById("guideVideo");
+    const onDemandVideoSource = guideVideo?.dataset.src;
     const playbackStatus = document.getElementById("guidePlaybackStatus");
     const closeVideoX = document.getElementById("closeVideoX");
     const startArBtn = document.getElementById("startArBtn");
@@ -40,6 +41,9 @@
         closeVideoX?.focus();
         if (!guideVideo) return;
 
+        if (onDemandVideoSource && !guideVideo.hasAttribute("src")) {
+            guideVideo.src = onDemandVideoSource;
+        }
         if (!event) guideVideo.muted = true;
         if (guideVideo.error) guideVideo.load();
         if (playbackStatus) playbackStatus.textContent = "";
@@ -55,6 +59,10 @@
 
     function dismissVideoPrompt() {
         guideVideo?.pause();
+        if (onDemandVideoSource && guideVideo.hasAttribute("src")) {
+            guideVideo.removeAttribute("src");
+            guideVideo.load();
+        }
         videoModal.classList.remove("open");
         opener?.focus();
     }
@@ -74,7 +82,7 @@
         });
     }
 
-    if (guideVideo && performance.getEntriesByType("navigation")[0]?.type !== "reload") {
+    if (guideVideo && !onDemandVideoSource && performance.getEntriesByType("navigation")[0]?.type !== "reload") {
         openVideoPrompt();
     }
 
