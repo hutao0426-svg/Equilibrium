@@ -194,6 +194,8 @@ let isSunlightOn = false;
 let isHoldingSun = false;
 let sunProgress = 0;
 let sunlightParticles = null;
+let windowShade = null;
+let sunlightView = null;
 let orbsGroup = null;
 let symptomOrbs = [];
 let sceneActivity;
@@ -575,6 +577,7 @@ const applySunlightState = (turnOn) => {
   if (arPrimaryActionBtn) {
     arPrimaryActionBtn.classList.remove("holding");
     arPrimaryActionBtn.classList.toggle("active", isSunlightOn);
+    arPrimaryActionBtn.setAttribute("aria-pressed", String(isSunlightOn));
   }
   if (arPrimaryActionLabel) {
     arPrimaryActionLabel.textContent = isSunlightOn ? "Sun On ✓" : "Sunlight";
@@ -585,6 +588,8 @@ const applySunlightState = (turnOn) => {
 
   animateInteractionUi(arPrimaryActionLabel, true);
   if (sunlightParticles) sunlightParticles.visible = isSunlightOn;
+  if (windowShade) windowShade.visible = !isSunlightOn;
+  if (sunlightView) sunlightView.visible = isSunlightOn;
   if (sceneDirLight) {
     sceneDirLight.color.setHex(isSunlightOn ? 0xfef08a : 0xffffff);
     sceneDirLight.intensity = isSunlightOn ? 1.1 : 0.45;
@@ -1080,6 +1085,11 @@ const setupAnchor = (tracking, avatarModel, sceneModel) => {
   const anchor = tracking.addAnchor(0);
   anchorGroup = anchor.group;
 
+  windowShade = sceneModel.scene.getObjectByName("WindowShade");
+  sunlightView = sceneModel.scene.getObjectByName("SunlightView");
+  if (windowShade) windowShade.visible = true;
+  if (sunlightView) sunlightView.visible = false;
+
   anchor.group.add(sceneModel.scene);
   anchor.group.add(avatarModel.scene);
   sceneActivity = createSceneActivity(anchor.group, tracking, "depression", updateOrbBadge);
@@ -1300,11 +1310,16 @@ const arTracking = bindArTracking(startApp, () => {
   symptomOrbs = [];
   sceneActivity = null;
   sunlightParticles = null;
+  windowShade = null;
+  sunlightView = null;
   isHoldingSun = false;
   isSunlightOn = false;
   sunProgress = 0;
   if (sunCircleProgress) sunCircleProgress.style.strokeDashoffset = "220";
-  if (arPrimaryActionBtn) arPrimaryActionBtn.classList.remove("active");
+  if (arPrimaryActionBtn) {
+    arPrimaryActionBtn.classList.remove("active");
+    arPrimaryActionBtn.setAttribute("aria-pressed", "false");
+  }
   if (arPrimaryActionBtn) arPrimaryActionBtn.classList.remove("holding");
   if (arPrimaryActionLabel) arPrimaryActionLabel.textContent = "Sunlight";
   if (arActionBar) arActionBar.style.display = "none";

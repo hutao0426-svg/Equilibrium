@@ -118,7 +118,7 @@
 
     <!-- 3b. Floating Circular Tap-and-Hold Sunlight Prompt -->
     <div id="arActionBar">
-        <button id="arPrimaryActionBtn" class="ar-hold-circle" title="Tap or hold for warm sunlight">
+        <button id="arPrimaryActionBtn" class="ar-hold-circle" aria-pressed="false" title="Toggle sunlight and the outdoor window view">
             <svg class="ar-circle-svg" viewBox="0 0 80 80">
                 <circle class="ar-circle-track" cx="40" cy="40" r="35"></circle>
                 <circle class="ar-circle-progress" id="sunCircleProgress" cx="40" cy="40" r="35"></circle>
@@ -156,15 +156,12 @@
 
         <!-- Step 2: Response Lab Area (Strictly Locked & Hidden until Assessment is Complete) -->
         <div id="responseLabArea">
+            <button id="reviewAssessmentBtn" type="button" aria-controls="questionnairePanel">View quiz summary</button>
             <!-- Interactive Response Choice Cards Container -->
             <div id="choices">
                 <!-- Populated dynamically -->
             </div>
 
-            <!-- Review Trait Summary -->
-            <button id="reviewAssessmentBtn">
-                📋 View Summary
-            </button>
         </div>
 
         <!-- Streamlined Impact Analysis Panel (Triggered by Response Selection) -->

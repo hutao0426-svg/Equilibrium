@@ -1290,16 +1290,27 @@ body[data-ar-mode] .nav-brand-title {
 }
 
 #reviewAssessmentBtn {
-    background: none;
-    border: none;
-    color: #94a3b8;
-    font-size: 0.68rem;
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    color: #0f172a;
+    font-size: 0.85rem;
+    font-weight: 700;
     cursor: pointer;
-    text-decoration: underline;
-    margin-top: 4px;
+    margin: 0 0 8px;
     text-align: center;
     width: 100%;
-    padding: 4px;
+    min-height: 40px;
+    padding: 8px 12px;
+}
+
+#reviewAssessmentBtn:hover {
+    background: var(--primary-hover);
+}
+
+#reviewAssessmentBtn:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
 }
 
 .gauge-label-positive {
