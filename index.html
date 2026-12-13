@@ -8,6 +8,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Separate Stylesheet -->
     <link rel="stylesheet" href="index-style.css">
+    <link rel="stylesheet" href="ios-viewer.css">
+    <script type="module">
+        import { showViewerTip } from "./ios-viewer.js";
+        showViewerTip(document.querySelector(".menu-grid"), "#without-ar");
+    </script>
 </head>
 <body>
 

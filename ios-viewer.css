@@ -1,0 +1,44 @@
+.ios-viewer-tip {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 42rem;
+    margin: 0 auto 1rem;
+    padding: 14px 16px;
+    background: #122338;
+    border: 1px solid #326887;
+    border-radius: 14px;
+    color: #dbeafe;
+    text-align: left;
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+.ios-viewer-tip strong {
+    display: block;
+    color: white;
+    margin-bottom: 4px;
+}
+.ios-viewer-tip a {
+    color: #7dd3fc;
+    text-decoration: underline;
+}
+.ios-viewer-tip div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 10px;
+}
+.ios-viewer-tip button {
+    font: inherit;
+    font-weight: 700;
+    color: #082033;
+    background: #7dd3fc;
+    padding: 8px 14px;
+    min-height: 44px;
+    border: 0;
+    border-radius: 9px;
+    cursor: pointer;
+}
+.ios-viewer-tip .ios-preview {
+    padding: 10px 0;
+}

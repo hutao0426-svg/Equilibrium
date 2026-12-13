@@ -1,4 +1,5 @@
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
+import { isIOS, showViewerTip } from "./ios-viewer.js";
 
 const surfaceHint = "Point your camera at a flat floor or tabletop and move slowly.";
 const maximumDistance = 4.5;
@@ -28,6 +29,7 @@ export function pickSceneObject(tracking, { clientX, clientY }, objects) {
 
 async function openSurfaceTracking(signal, onEnd, showPlacement) {
   if (!window.isSecureContext || !navigator.xr) {
+    if (isIOS) throw new Error("AR is unavailable here. Try opening this page in WebXR Viewer or continue in 3D.");
     throw new Error("Surface tracking needs HTTPS and a WebXR-capable browser and device.");
   }
 
@@ -39,6 +41,7 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
     });
   } catch (error) {
     if (error.name === "NotSupportedError") {
+      if (isIOS) throw new Error("This viewer or device does not support the surface tracking needed for AR. You can continue in 3D.");
       throw new Error("This browser or device does not support surface tracking with WebXR. Try Chrome on an ARCore-compatible Android device.");
     }
     throw new Error("AR could not start. Allow camera access and try again.", { cause: error });
@@ -454,6 +457,7 @@ export function bindArTracking(startApp, resetApp) {
   });
 
   function configurePreview() {
+    viewerTip?.remove();
     document.title = document.title.replace("AR Demonstration", "3D Preview");
     intro.querySelector(".intro-brand-caption").textContent = "Without AR";
     startButton.textContent = "Start activity";
@@ -462,15 +466,15 @@ export function bindArTracking(startApp, resetApp) {
     document.getElementById("thoughtBubble").textContent = "Start the 3D preview to explore the scene.";
     document.getElementById("infoPanel").textContent = "Waiting for the 3D preview to start.";
   }
-  if (previewPage) configurePreview();
-
   const previewLink = document.createElement("a");
   const previewUrl = new URL(location.href);
   previewUrl.searchParams.set("mode", "preview");
+  const viewerTip = previewPage ? null : showViewerTip(startButton, previewUrl.href);
+  if (previewPage) configurePreview();
   previewLink.href = previewUrl.href;
   previewLink.className = "ar-preview-link";
   previewLink.textContent = "Continue in 3D without a camera";
-  previewLink.addEventListener("click", event => {
+  function continueIn3D(event) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
     // Keep the completed topic check and start the same module immediately.
     history.replaceState(history.state, "", previewLink.href);
@@ -478,7 +482,9 @@ export function bindArTracking(startApp, resetApp) {
     previewPage = true;
     configurePreview();
     start();
-  });
+  }
+  previewLink.addEventListener("click", continueIn3D);
+  viewerTip?.querySelector(".ios-preview").addEventListener("click", continueIn3D);
 
   const showPlacement = message => {
     placementStatus.textContent = message;
