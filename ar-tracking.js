@@ -1,12 +1,8 @@
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
 
 const surfaceHint = "Point your camera at a flat floor or tabletop and move slowly.";
-const initialDistance = 1.35;
-const minimumDistance = 0.65;
 const maximumDistance = 4.5;
-const distanceStep = 0.3;
 const maximumXrRenderScale = 1.4;
-const horizontalDistancePerUnitOfHeight = 1.5;
 const screenRay = new THREE.Raycaster();
 const screenPoint = new THREE.Vector2();
 
@@ -68,7 +64,11 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
   session.addEventListener("end", handleEnd, { once: true });
 
   try {
-    const camera = new THREE.PerspectiveCamera(70, 1, 0.01, 20);
+    // Three r132 reads the clipping range from this camera. Only the XR
+    // session supplies the actual view and projection, including on resize.
+    const camera = new THREE.Camera();
+    camera.near = 0.01;
+    camera.far = 20;
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.outputEncoding = THREE.sRGBEncoding;
     const canvas = renderer.domElement;
@@ -88,8 +88,6 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
       }
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
     }
 
     resizeSurfaceCanvas();
@@ -136,6 +134,11 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
     const candidate = new THREE.Vector3();
     const hitPoint = new THREE.Vector3();
     const direction = new THREE.Vector3();
+    const projected = new THREE.Vector4();
+    const viewProjection = new THREE.Matrix4();
+    const trial = new THREE.Vector3();
+    let radius;
+    let placementRange;
     let distanceChange = 0;
     let seeking = true;
     let stableSince = null;
@@ -159,14 +162,50 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
       return distance;
     }
 
-    function update(time, frame, viewer) {
+    function adjustPlacement(viewer, view) {
+      const distance = horizontalDirection(placement.position, viewer);
+      const step = Math.min(0.25, placement.scale.x * 0.3);
+      const target = THREE.MathUtils.clamp(distance + distanceChange * step, 0, maximumDistance);
+      if ((target - distance) * distanceChange <= 0) return;
+
+      // Keep the avatar in the central area between the dialogue and quiz.
+      // Use this frame's XR matrices, before Three updates its render camera.
+      viewProjection.fromArray(view.transform.matrix).invert()
+        .premultiply(new THREE.Matrix4().fromArray(view.projectionMatrix));
+      const height = content.position.y * placement.scale.x;
+      const clearance = radius * placement.scale.x + 0.05;
+      function fits(offset) {
+        trial.copy(placement.position).addScaledVector(direction, offset);
+        // A tabletop miniature should stay usable even after many Farther taps.
+        if (offset > 0 && trial.distanceTo(viewer.position) > placementRange * 1.75) return false;
+        trial.y += height;
+        if (offset < 0 && trial.distanceTo(viewer.position) < Math.max(clearance, placementRange * 0.55)) return false;
+        projected.set(trial.x, trial.y, trial.z, 1).applyMatrix4(viewProjection);
+        return projected.w > camera.near && projected.w < camera.far &&
+          Math.abs(projected.x) < 0.72 * projected.w &&
+          Math.abs(projected.y) < 0.35 * projected.w;
+      }
+
+      // Shorten the last step at the edge of the view, even for rapid taps.
+      let move = target - distance;
+      if (!fits(move)) {
+        let safe = 0;
+        for (let i = 0; i < 10; i++) {
+          const mid = (safe + move) / 2;
+          if (fits(mid)) safe = mid;
+          else move = mid;
+        }
+        move = safe;
+      }
+      placement.position.addScaledVector(direction, move);
+    }
+
+    function update(time, frame, pose) {
+      const viewer = pose.transform;
+      const view = pose.views[0];
       if (!seeking) {
         if (!distanceChange) return;
-        const distance = horizontalDirection(placement.position, viewer);
-        const target = distanceChange > 0
-          ? Math.max(distance, Math.min(distance + distanceChange, maximumDistance))
-          : Math.min(distance, Math.max(distance + distanceChange, minimumDistance));
-        placement.position.addScaledVector(direction, target - distance);
+        adjustPlacement(viewer, view);
         distanceChange = 0;
         return;
       }
@@ -199,15 +238,15 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
       if (time - stableSince < 450) return;
 
       const firstPlacement = !placement.visible;
-      const hitDistance = horizontalDirection(hitPoint, viewer);
-      // Give floor placement room when the viewer is high above the miniature.
-      const heightAboveScene = Math.max(0, viewer.position.y - hitPoint.y - content.position.y);
-      const placementDistance = THREE.MathUtils.clamp(
-        heightAboveScene * horizontalDistancePerUnitOfHeight,
-        initialDistance,
-        maximumDistance
-      );
-      placement.position.copy(hitPoint).addScaledVector(direction, Math.max(0, placementDistance - hitDistance));
+      horizontalDirection(hitPoint, viewer);
+      // Place at the reticle. Moving a nearby tabletop hit out to a fixed
+      // distance can put it completely above a downward-facing phone's view.
+      placement.position.copy(hitPoint);
+      placementRange = hitPoint.distanceTo(viewer.position);
+      const halfWidth = placementRange / Math.abs(view.projectionMatrix[0]);
+      const halfHeight = placementRange / Math.abs(view.projectionMatrix[5]);
+      placement.scale.setScalar(Math.min(1, placementRange * 0.6 / radius, halfWidth / radius,
+        halfHeight * 0.28 / content.position.y));
       // The avatars already turn 90 degrees within the scene.
       placement.rotation.y = Math.atan2(-direction.x, -direction.z) + Math.PI / 2;
       content.rotation.set(0, 0, 0);
@@ -229,17 +268,26 @@ async function openSurfaceTracking(signal, onEnd, showPlacement) {
         // Three r132's renderer.setAnimationLoop restarts the window loop even
         // after XR starts. Register only with the active XR session.
         renderer.xr.setAnimationLoop((time, frame) => {
+          if (signal.aborted || !renderer.xr.isPresenting || !frame || (frame.session && frame.session !== session)) return;
           const pose = frame.getViewerPose(referenceSpace);
           if (!pose?.views.length) return;
-          update(time, frame, pose.transform);
+          update(time, frame, pose);
           renderFrame();
         });
       },
       resetPlacement,
       adjustDistance(step) {
-        if (!seeking) distanceChange += step * distanceStep;
+        if (!seeking) distanceChange += step;
       },
-      start: resetPlacement,
+      start() {
+        // Measure once in model space, before placement or drag rotation.
+        const bounds = new THREE.Box3().setFromObject(content);
+        radius = bounds.isEmpty() ? 1 : Math.hypot(
+          Math.max(Math.abs(bounds.min.x), Math.abs(bounds.max.x)),
+          Math.max(Math.abs(bounds.min.z), Math.abs(bounds.max.z))
+        );
+        resetPlacement();
+      },
       async stop() {
         if (signal.aborted) return;
         renderer.xr.setAnimationLoop(null);
