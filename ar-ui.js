@@ -5,7 +5,6 @@
     const playbackStatus = document.getElementById("guidePlaybackStatus");
     const closeVideoX = document.getElementById("closeVideoX");
     const startArBtn = document.getElementById("startArBtn");
-    const startPreviewBtn = document.getElementById("startPreviewBtn");
     const topicCheck = document.querySelector(".topic-check");
     const topicChoices = topicCheck?.querySelectorAll("button");
     let opener;
@@ -25,7 +24,6 @@
                 feedback.textContent = topicCheck.dataset.feedback;
                 for (const option of topicChoices) option.disabled = true;
                 startArBtn.disabled = false;
-                if (startPreviewBtn) startPreviewBtn.disabled = false;
                 startArBtn.focus();
             });
         }

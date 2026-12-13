@@ -9,13 +9,14 @@ body {
     font-family: Arial, sans-serif;
 }
 
-canvas:not(.ar-surface-canvas, .response-outcome-canvas) {
+.scene-preview-canvas {
     position: fixed !important;
     top: 0;
     left: 0;
     width: 100vw !important;
     height: 100vh !important;
     object-fit: cover;
+    touch-action: none;
 }
 
 .ar-surface-canvas {
@@ -909,8 +910,9 @@ body {
     font-weight: 700;
 }
 
-body[data-ar-mode="preview"] canvas:not(.response-outcome-canvas) {
-    touch-action: none;
+body:not([data-ar-mode="preview"]) > .scene-preview-canvas,
+body:not([data-ar-mode="surface"]) > .ar-surface-canvas {
+    display: none;
 }
 
 body:xr-overlay {
@@ -1794,10 +1796,6 @@ body[data-ar-mode] .nav-brand-title {
 #arActionBar:has(.scene-activity-status:not([hidden])) .ar-orb-hint,
 #arPlacementStatus:not([hidden]) ~ #arActionBar :is(.scene-activity-button, .scene-activity-status) {
     visibility: hidden;
-}
-
-#startPreviewBtn[hidden] {
-    display: none;
 }
 
 .module-recap-btn {

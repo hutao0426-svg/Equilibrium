@@ -265,6 +265,8 @@ function openPreview(signal) {
 
   resize();
   window.addEventListener("resize", resize, { signal });
+  renderer.domElement.className = "scene-preview-canvas";
+  renderer.domElement.setAttribute("aria-hidden", "true");
   document.body.prepend(renderer.domElement);
 
   return {
@@ -291,7 +293,6 @@ function openPreview(signal) {
 export function bindArTracking(startApp, resetApp) {
   const previewPage = new URLSearchParams(location.search).get("mode") === "preview";
   const startButton = document.getElementById("startArBtn");
-  const previewButton = document.getElementById("startPreviewBtn");
   const intro = document.getElementById("introModal");
   const startStatus = document.getElementById("arStartStatus");
   const placementStatus = document.getElementById("arPlacementStatus");
@@ -304,10 +305,9 @@ export function bindArTracking(startApp, resetApp) {
   let activeRun;
 
   if (previewPage) {
-    if (previewButton) previewButton.hidden = true;
     document.title = document.title.replace("AR Demonstration", "3D Preview");
     intro.querySelector(".intro-brand-caption").textContent = "Without AR";
-    startButton.textContent = "Start 3D preview";
+    startButton.textContent = "Start activity";
     exitButton.textContent = "Back to menu";
     trackingLabel.textContent = "3D preview";
     document.getElementById("thoughtBubble").textContent = "Start the 3D preview to explore the scene.";
@@ -338,32 +338,30 @@ export function bindArTracking(startApp, resetApp) {
     intro.inert = false;
     intro.classList.remove("fade-out");
     startButton.disabled = false;
-    if (previewButton) previewButton.disabled = false;
     startStatus.textContent = message;
     activeRun = null;
   };
 
-  async function start(preview) {
+  async function start() {
     if (activeRun || startButton.disabled) return;
-    const run = { controller: new AbortController(), preview };
+    const run = { controller: new AbortController() };
     activeRun = run;
     const { signal } = run.controller;
     startButton.disabled = true;
-    if (previewButton) previewButton.disabled = true;
-    trackingLabel.textContent = preview ? "3D preview" : "AR ready";
-    exitButton.textContent = preview ? "Back to menu" : "Exit AR";
-    startStatus.textContent = preview ? "Loading the 3D scene..." : "Starting AR and loading the scene...";
-    document.body.dataset.arMode = preview ? "preview" : "surface";
+    trackingLabel.textContent = previewPage ? "3D preview" : "AR ready";
+    exitButton.textContent = previewPage ? "Back to menu" : "Exit AR";
+    startStatus.textContent = previewPage ? "Loading the 3D scene..." : "Starting AR and loading the scene...";
+    document.body.dataset.arMode = previewPage ? "preview" : "surface";
 
     try {
-      run.tracking = preview
+      run.tracking = previewPage
         ? openPreview(signal)
         : await openSurfaceTracking(signal, () => finish(run), showPlacement);
       if (signal.aborted) return;
       await startApp(run.tracking);
       if (signal.aborted) return;
 
-      resetButton.title = preview ? "Reset 3D scene view" : "Reposition scene";
+      resetButton.title = previewPage ? "Reset 3D scene view" : "Reposition scene";
       resetButton.setAttribute("aria-label", resetButton.title);
       exitButton.hidden = false;
       startStatus.textContent = "";
@@ -373,13 +371,12 @@ export function bindArTracking(startApp, resetApp) {
       if (signal.aborted) return;
       console.error("Could not start the scene:", error);
       const stopping = run.tracking?.stop();
-      finish(run, preview ? "The 3D preview could not load. Try again." : error?.message || "The AR scene could not load. Try again.");
+      finish(run, previewPage ? "The 3D preview could not load. Try again." : error?.message || "The AR scene could not load. Try again.");
       await stopping?.catch(stopError => console.error("Could not close the scene:", stopError));
     }
   }
 
-  startButton.addEventListener("click", () => start(previewPage));
-  previewButton?.addEventListener("click", () => start(true));
+  startButton.addEventListener("click", start);
 
   distanceControls.querySelectorAll("[data-distance-step]").forEach(button => {
     button.addEventListener("click", () => {
@@ -391,7 +388,7 @@ export function bindArTracking(startApp, resetApp) {
     const run = activeRun;
     if (!run?.tracking) return;
     run.tracking.stop().catch(error => console.error("Could not close the scene:", error));
-    if (run.preview) {
+    if (previewPage) {
       finish(run);
       location.assign("index.html#without-ar");
     }
