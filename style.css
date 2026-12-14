@@ -904,6 +904,7 @@ body {
     min-height: 44px;
     display: inline-flex;
     align-items: center;
+    gap: .5rem;
     color: #82f5d6;
     font-weight: 600;
     font-size: .9rem;
