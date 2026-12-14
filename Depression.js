@@ -3,6 +3,7 @@ import { loadGLTF } from "./libs/loader.js";
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
 import { bindArTracking, pickSceneObject } from "./ar-tracking.js?v=2";
 import { createSceneActivity } from "./scene-activity.js?v=2";
+import { createSceneAtmosphere } from "./scene-atmosphere.js";
 import { createModuleRecap, focusReplies, mountSymptomOrbButtons, renderReplyButtons, showQuestionFeedback } from "./module-features.js?v=2";
 import { createResponseOutcome } from "./response-outcomes.js";
 import { allowsInteractionMotion, animateInteractionUi, createAvatarMotion, responseGestures } from "./avatar-motion.js";
@@ -60,7 +61,7 @@ const interactiveResponses = [
     pressureScore: 84,
     moodStatus: "Unheard",
     impactBody: "Forcing cheerfulness makes people feel dismissed.",
-    lighting: { sky: 0x94a3b8, ground: 0x475569, intensity: 0.75 }
+    warmth: 0.12
   },
   {
     id: "micro_step",
@@ -77,7 +78,7 @@ const interactiveResponses = [
     pressureScore: 18,
     moodStatus: "Encouraged",
     impactBody: "Offering quiet company gives them a choice and takes the pressure off talking or doing something.",
-    lighting: { sky: 0xfef9c3, ground: 0xa8a29e, intensity: 1.25 }
+    warmth: 0.71
   },
   {
     id: "harsh_push",
@@ -94,7 +95,7 @@ const interactiveResponses = [
     pressureScore: 96,
     moodStatus: "Shut Down",
     impactBody: "Blaming someone deepens shame and isolation.",
-    lighting: { sky: 0x334155, ground: 0x1e293b, intensity: 0.5 }
+    warmth: 0
   },
   {
     id: "listen_comfort",
@@ -111,7 +112,7 @@ const interactiveResponses = [
     pressureScore: 8,
     moodStatus: "Relieved",
     impactBody: "Listening without trying to fix builds safety and relief.",
-    lighting: { sky: 0xffedd5, ground: 0x94a3b8, intensity: 1.25 }
+    warmth: 0.82
   }
 ];
 
@@ -180,14 +181,10 @@ let isTargetVisible = false;
 let isConditionConfirmed = false; // Strictly controls Phase 1 (Assessment) vs Phase 2 (Response Lab)
 let currentQuestionIndex = 0;
 let userScore = 0;
-let sceneHemiLight = null;
-let sceneDirLight = null;
+const bedroomWarmth = 0.22;
 let isSunlightOn = false;
 let isHoldingSun = false;
 let sunProgress = 0;
-let sunlightParticles = null;
-let windowShade = null;
-let sunlightView = null;
 let orbsGroup = null;
 let symptomOrbs = [];
 let sceneActivity;
@@ -206,6 +203,7 @@ const impactPanel = document.getElementById("impactPanel");
 const responseOutcome = createResponseOutcome(impactPanel, "depression");
 
 const hideResponseImpact = () => {
+  currentResponseObj = null;
   responseOutcome.stop();
   impactPanel.style.display = "none";
 };
@@ -289,7 +287,6 @@ if (resetViewBtn) {
 
 const generateRandomThought = () => {
   stopDialogueAudio();
-  resetSceneLighting();
 
   labThought = thoughts[Math.floor(Math.random() * thoughts.length)];
   setDialogue(labThought, "Avatar Thought", "Struggling");
@@ -305,39 +302,7 @@ const generateRandomThought = () => {
 };
 
 /* ----------------------------------------------------
-   6. 3D LIGHTING REACTIVE FEEDBACK
----------------------------------------------------- */
-const setupLighting = (scene) => {
-  sceneHemiLight = new THREE.HemisphereLight(0xffffff, 0xbbbbff, 1.0);
-  scene.add(sceneHemiLight);
-
-  sceneDirLight = new THREE.DirectionalLight(0xffffff, 0.45);
-  sceneDirLight.position.set(0, 2, 2);
-  scene.add(sceneDirLight);
-};
-
-const updateSceneLighting = (preset) => {
-  if (!sceneHemiLight || !preset) return;
-  sceneHemiLight.color.setHex(preset.sky);
-  sceneHemiLight.groundColor.setHex(preset.ground);
-  sceneHemiLight.intensity = preset.intensity;
-};
-
-const resetSceneLighting = () => {
-  if (!sceneHemiLight) return;
-  if (isSunlightOn) {
-    sceneHemiLight.color.setHex(0xfef3c7);
-    sceneHemiLight.groundColor.setHex(0xb45309);
-    sceneHemiLight.intensity = 1.45;
-  } else {
-    sceneHemiLight.color.setHex(0xffffff);
-    sceneHemiLight.groundColor.setHex(0xbbbbff);
-    sceneHemiLight.intensity = 1.0;
-  }
-};
-
-/* ----------------------------------------------------
-   6b. SIMPLE 3D AR INTERACTIONS (FLOATING ORBS & SUNLIGHT)
+   6. FLOATING ORBS & SUNLIGHT
 ---------------------------------------------------- */
 const orbDataList = [
   { pos: [0.24, 0.18, 0.22], color: 0x60a5fa, label: "Persistent Low Mood", reply: "I've felt down for a while. It helps when someone listens and gives me time to talk." },
@@ -383,7 +348,6 @@ const exploreSymptomOrb = orb => {
 
   const clearedCount = countExplored();
   if (clearedCount === totalActivities) {
-    updateSceneLighting({ sky: 0xfef3c7, ground: 0x94a3b8, intensity: 1.3 });
     if (infoPanel) infoPanel.textContent = "All three examples explored. Tap the progress badge to reset.";
   } else if (infoPanel) {
     infoPanel.textContent = `Explored ${orb.userData.label} (${clearedCount}/${totalActivities}).`;
@@ -427,27 +391,6 @@ const createSymptomOrbs = (parentGroup) => {
   updateOrbBadge();
 };
 
-const createSunlightParticles = (parentGroup) => {
-  const count = 40;
-  const positions = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    positions[i * 3] = (Math.random() - 0.5) * 0.9;
-    positions[i * 3 + 1] = Math.random() * 0.8 - 0.35;
-    positions[i * 3 + 2] = (Math.random() - 0.5) * 0.6;
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  const mat = new THREE.PointsMaterial({
-    color: 0xfde047,
-    size: 0.025,
-    transparent: true,
-    opacity: 0.85
-  });
-  sunlightParticles = new THREE.Points(geo, mat);
-  sunlightParticles.visible = false;
-  parentGroup.add(sunlightParticles);
-};
-
 const applySunlightState = (turnOn) => {
   isSunlightOn = turnOn;
   isHoldingSun = false;
@@ -466,14 +409,6 @@ const applySunlightState = (turnOn) => {
   }
 
   animateInteractionUi(arPrimaryActionLabel, true);
-  if (sunlightParticles) sunlightParticles.visible = isSunlightOn;
-  if (windowShade) windowShade.visible = !isSunlightOn;
-  if (sunlightView) sunlightView.visible = isSunlightOn;
-  if (sceneDirLight) {
-    sceneDirLight.color.setHex(isSunlightOn ? 0xfef08a : 0xffffff);
-    sceneDirLight.intensity = isSunlightOn ? 1.1 : 0.45;
-  }
-  resetSceneLighting();
 
   if (isSunlightOn) {
     const msg = "The warm light makes the room feel less heavy.";
@@ -540,7 +475,6 @@ if (orbProgressPill) {
 ---------------------------------------------------- */
 const startQuestionnaire = () => {
   stopDialogueAudio();
-  resetSceneLighting();
 
   // Ensure strict separation: hide response lab & impact panel
   if (responseLabArea) responseLabArea.style.display = "none";
@@ -712,7 +646,6 @@ const renderQuestionnaireSummary = () => {
 ---------------------------------------------------- */
 const activateResponseLab = () => {
   stopDialogueAudio();
-  resetSceneLighting();
 
   if (dockHeaderTitle) {
     dockHeaderTitle.textContent = "Response Lab";
@@ -759,12 +692,7 @@ const handleSelectResponse = (responseId) => {
   // 2. Play Audio using the mapped response file
   playDialogueAudio(resp.avatarReply);
 
-  // 3. Modulate 3D Room Lighting
-  if (resp.lighting) {
-    updateSceneLighting(resp.lighting);
-  }
-
-  // 4. Hide Response Lab List and Show Streamlined Impact Analysis
+  // 3. Show the response and the outcome.
   if (responseLabArea) responseLabArea.style.display = "none";
   if (impactPanel) {
     impactPanel.style.display = "block";
@@ -829,7 +757,6 @@ const returnBtn = document.getElementById("returnBtn");
 if (returnBtn) {
   returnBtn.addEventListener("click", () => {
     stopDialogueAudio();
-    resetSceneLighting();
 
     hideResponseImpact();
     if (responseLabArea) responseLabArea.style.display = "block";
@@ -913,6 +840,11 @@ const loadAvatarModel = async (signal) => {
   avatar.scene.position.set(0, -0.4, 0);
   avatar.scene.rotation.y = -Math.PI / 2;
 
+  // Retain a little reflected light on the avatar, especially under the fringe.
+  avatar.scene.traverse(part => {
+    const material = part.material;
+    if (material?.isMeshStandardMaterial) material.emissive.copy(material.color).multiplyScalar(0.10);
+  });
   motion = createAvatarMotion(avatar, { strength: 0.65 });
 
   avatar.scene.updateMatrixWorld(true);
@@ -931,17 +863,11 @@ const setupAnchor = (tracking, avatarModel, sceneModel) => {
   const anchor = tracking.addAnchor(0);
   anchorGroup = anchor.group;
 
-  windowShade = sceneModel.scene.getObjectByName("WindowShade");
-  sunlightView = sceneModel.scene.getObjectByName("SunlightView");
-  if (windowShade) windowShade.visible = true;
-  if (sunlightView) sunlightView.visible = false;
-
   anchor.group.add(sceneModel.scene);
   anchor.group.add(avatarModel.scene);
   sceneActivity = createSceneActivity(anchor.group, tracking, "depression", updateOrbBadge);
   createSymptomOrbs(anchor.group);
   refreshOrbButtons = mountSymptomOrbButtons(symptomOrbs, exploreSymptomOrb, tracking.signal);
-  createSunlightParticles(anchor.group);
 
   anchor.onTargetFound = () => {
     if (tracking.mode === "surface" && allowsInteractionMotion()) {
@@ -1068,7 +994,6 @@ const startApp = async (tracking) => {
   const { renderer, scene, camera, signal } = tracking;
 
   renderer.setClearAlpha(0);
-  setupLighting(scene);
 
   const [avatar, customScene] = await Promise.all([
     loadAvatarModel(signal),
@@ -1077,6 +1002,7 @@ const startApp = async (tracking) => {
 
   if (signal.aborted) return;
   setupAnchor(tracking, avatar, customScene);
+  const updateAtmosphere = createSceneAtmosphere(tracking, customScene.scene, "depression", bedroomWarmth);
   enableTouchControls(tracking);
 
   await tracking.start();
@@ -1118,16 +1044,11 @@ const startApp = async (tracking) => {
       }
     }
 
-    // Gentle rising sunlight dust motes when Sunlight is on
-    if (sunlightParticles && sunlightParticles.visible) {
-      const posAttr = sunlightParticles.geometry.attributes.position;
-      for (let i = 0; i < posAttr.count; i++) {
-        let y = posAttr.getY(i) + delta * 0.12;
-        if (y > 0.45) y = -0.35;
-        posAttr.setY(i, y);
-      }
-      posAttr.needsUpdate = true;
-    }
+    const base = sceneActivity.completed ? 0.43 : bedroomWarmth;
+    const warmth = currentResponseObj?.warmth ?? base;
+    // Keep the shade open when comparing replies, with a cooler tone for hurtful ones.
+    const sunlit = currentResponseObj ? 0.52 + warmth * 0.48 : 1;
+    updateAtmosphere(delta, THREE.MathUtils.lerp(warmth, sunlit, sunProgress), sunProgress);
 
     motion?.update(delta, isSunlightOn ? 0 : sunProgress);
     sceneActivity?.update(delta);
@@ -1151,13 +1072,9 @@ const arTracking = bindArTracking(startApp, () => {
   motion?.stop();
   motion = null;
   placementElapsed = 0.36;
-  sceneHemiLight = null;
   orbsGroup = null;
   symptomOrbs = [];
   sceneActivity = null;
-  sunlightParticles = null;
-  windowShade = null;
-  sunlightView = null;
   isHoldingSun = false;
   isSunlightOn = false;
   sunProgress = 0;

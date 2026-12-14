@@ -3,6 +3,7 @@ import { loadGLTF } from "./libs/loader.js";
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
 import { bindArTracking, pickSceneObject } from "./ar-tracking.js?v=2";
 import { createSceneActivity } from "./scene-activity.js?v=2";
+import { createSceneAtmosphere } from "./scene-atmosphere.js";
 import { createModuleRecap, focusReplies, mountSymptomOrbButtons, renderReplyButtons, showQuestionFeedback } from "./module-features.js?v=2";
 import { createResponseOutcome } from "./response-outcomes.js";
 import { allowsInteractionMotion, animateInteractionUi, createAvatarMotion } from "./avatar-motion.js";
@@ -51,7 +52,7 @@ const interactiveResponses = [
     pressureScore: 95,
     moodStatus: "Spiraling",
     impactBody: "Echoing worst-case fears fuels the anxiety spiral.",
-    lighting: { sky: 0x475569, ground: 0x1e293b, intensity: 0.55 }
+    warmth: 0
   },
   {
     id: "calm_presence",
@@ -68,7 +69,7 @@ const interactiveResponses = [
     pressureScore: 10,
     moodStatus: "Calmer",
     impactBody: "A steady presence can help someone feel supported while they catch their breath.",
-    lighting: { sky: 0xf3e8ff, ground: 0x94a3b8, intensity: 1.25 }
+    warmth: 0.90
   },
   {
     id: "dismiss_panic",
@@ -85,7 +86,7 @@ const interactiveResponses = [
     pressureScore: 88,
     moodStatus: "Panicked",
     impactBody: "Dismissing panic adds shame and worsens fear.",
-    lighting: { sky: 0x94a3b8, ground: 0x475569, intensity: 0.75 }
+    warmth: 0.12
   },
   {
     id: "grounding_step",
@@ -102,7 +103,7 @@ const interactiveResponses = [
     pressureScore: 15,
     moodStatus: "Grounded",
     impactBody: "Noticing what is around you can bring attention back to the present moment.",
-    lighting: { sky: 0xfef9c3, ground: 0xa8a29e, intensity: 1.25 }
+    warmth: 0.97
   }
 ];
 
@@ -159,7 +160,8 @@ let isTargetVisible = false;
 let isConditionConfirmed = false;
 let currentQuestionIndex = 0;
 let userScore = 0;
-let sceneHemiLight = null;
+const parkWarmth = 0.3;
+let breathCompleted = false;
 let orbsGroup = null;
 let symptomOrbs = [];
 let sceneActivity;
@@ -181,6 +183,7 @@ const impactPanel = document.getElementById("impactPanel");
 const responseOutcome = createResponseOutcome(impactPanel, "anxiety");
 
 const hideResponseImpact = () => {
+  currentResponseObj = null;
   responseOutcome.stop();
   impactPanel.style.display = "none";
 };
@@ -252,7 +255,6 @@ if (resetViewBtn) {
 
 const generateRandomThought = () => {
   stopDialogueAudio();
-  resetSceneLighting();
 
   labThought = thoughts[Math.floor(Math.random() * thoughts.length)];
   setDialogue(labThought, "Avatar Thought", "Worried");
@@ -268,33 +270,7 @@ const generateRandomThought = () => {
 };
 
 /* ----------------------------------------------------
-   6. 3D LIGHTING
----------------------------------------------------- */
-const setupLighting = (scene) => {
-  sceneHemiLight = new THREE.HemisphereLight(0xf3e8ff, 0x94a3b8, 1.0);
-  scene.add(sceneHemiLight);
-
-  const dirLight = new THREE.DirectionalLight(0xffffff, 0.4);
-  dirLight.position.set(0, 2, 2);
-  scene.add(dirLight);
-};
-
-const updateSceneLighting = (preset) => {
-  if (!sceneHemiLight || !preset) return;
-  sceneHemiLight.color.setHex(preset.sky);
-  sceneHemiLight.groundColor.setHex(preset.ground);
-  sceneHemiLight.intensity = preset.intensity;
-};
-
-const resetSceneLighting = () => {
-  if (!sceneHemiLight) return;
-  sceneHemiLight.color.setHex(0xf3e8ff);
-  sceneHemiLight.groundColor.setHex(0x94a3b8);
-  sceneHemiLight.intensity = 1.0;
-};
-
-/* ----------------------------------------------------
-   6b. SIMPLE 3D AR INTERACTIONS (WORRY ORBS & BREATHING)
+   6. WORRY ORBS & BREATHING
 ---------------------------------------------------- */
 const orbDataList = [
   { pos: [0.24, 0.18, 0.22], color: 0xe879f9, label: "Racing Heart", reply: "My heart is racing and I feel scared. Would you sit with me for a moment?" },
@@ -314,6 +290,8 @@ const updateOrbBadge = () => {
 
 const resetSymptomOrbs = () => {
   sceneActivity?.reset();
+  breathCompleted = false;
+  if (arPrimaryActionLabel) arPrimaryActionLabel.textContent = "Hold";
   symptomOrbs.forEach((orb) => {
     orb.userData.cleared = false;
     orb.material.color.setHex(orb.userData.baseColor);
@@ -340,7 +318,6 @@ const exploreSymptomOrb = orb => {
 
   const clearedCount = countExplored();
   if (clearedCount === totalActivities) {
-    updateSceneLighting({ sky: 0xd1fae5, ground: 0x94a3b8, intensity: 1.25 });
     if (infoPanel) infoPanel.textContent = "All three examples explored. Tap the progress badge to reset.";
   } else if (infoPanel) {
     infoPanel.textContent = `Explored ${orb.userData.label} (${clearedCount}/${totalActivities}).`;
@@ -403,7 +380,7 @@ const completeBreathingCycle = () => {
   if (breathCircleProgress) breathCircleProgress.style.strokeDashoffset = "220";
   if (arPrimaryActionBtn) arPrimaryActionBtn.classList.remove("holding");
   if (arPrimaryActionLabel) arPrimaryActionLabel.textContent = "Calmer ✓";
-  updateSceneLighting({ sky: 0xd1fae5, ground: 0x94a3b8, intensity: 1.25 });
+  breathCompleted = true;
 
   const msg = "Thanks... Breathing slowly helped my chest relax.";
   setDialogue(msg, "Guided Breathing", "Calmer");
@@ -461,7 +438,6 @@ if (orbProgressPill) {
 ---------------------------------------------------- */
 const startQuestionnaire = () => {
   stopDialogueAudio();
-  resetSceneLighting();
 
   if (responseLabArea) responseLabArea.style.display = "none";
   hideResponseImpact();
@@ -608,7 +584,6 @@ const renderQuestionnaireSummary = () => {
 ---------------------------------------------------- */
 const activateResponseLab = () => {
   stopDialogueAudio();
-  resetSceneLighting();
 
   if (dockHeaderTitle) dockHeaderTitle.textContent = "Response Lab";
 
@@ -646,8 +621,6 @@ const handleSelectResponse = (responseId) => {
   setDialogue(resp.avatarReply, `Avatar • ${resp.moodStatus}`, resp.moodStatus);
   motion?.react(resp.reaction);
   playDialogueAudio(resp.avatarReply);
-
-  if (resp.lighting) updateSceneLighting(resp.lighting);
 
   if (responseLabArea) responseLabArea.style.display = "none";
   if (impactPanel) {
@@ -705,7 +678,6 @@ const returnBtn = document.getElementById("returnBtn");
 if (returnBtn) {
   returnBtn.addEventListener("click", () => {
     stopDialogueAudio();
-    resetSceneLighting();
 
     hideResponseImpact();
     if (responseLabArea) responseLabArea.style.display = "block";
@@ -928,7 +900,6 @@ const startApp = async (tracking) => {
   const { renderer, scene, camera, signal } = tracking;
 
   renderer.setClearAlpha(0);
-  setupLighting(scene);
 
   const [avatar, customScene] = await Promise.all([
     loadAvatarModel(signal),
@@ -937,6 +908,7 @@ const startApp = async (tracking) => {
 
   if (signal.aborted) return;
   setupAnchor(tracking, avatar, customScene);
+  const updateAtmosphere = createSceneAtmosphere(tracking, customScene.scene, "anxiety", parkWarmth);
   enableTouchControls(tracking);
 
   await tracking.start();
@@ -999,6 +971,9 @@ const startApp = async (tracking) => {
       breathingRing.material.opacity = Math.max(0, breathingRing.material.opacity - delta * 1.5);
     }
 
+    const settled = breathCompleted || sceneActivity.completed;
+    const warmth = settled ? 0.94 : THREE.MathUtils.lerp(parkWarmth, 0.94, breathProgress);
+    updateAtmosphere(delta, currentResponseObj?.warmth ?? warmth);
     motion?.update(delta, breathProgress);
     sceneActivity?.update(delta);
     renderer.render(scene, camera);
@@ -1021,7 +996,7 @@ const arTracking = bindArTracking(startApp, () => {
   motion?.stop();
   motion = null;
   placementElapsed = 0.36;
-  sceneHemiLight = null;
+  breathCompleted = false;
   orbsGroup = null;
   symptomOrbs = [];
   sceneActivity = null;
