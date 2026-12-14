@@ -460,7 +460,8 @@ export function bindArTracking(startApp, resetApp) {
     viewerTip?.remove();
     document.title = document.title.replace("AR Demonstration", "3D Preview");
     intro.querySelector(".intro-brand-caption").textContent = "Without AR";
-    startButton.textContent = "Start activity";
+    startButton.querySelector(".start-label").textContent = "Start 3D activity";
+    intro.querySelector(".topic-instruction span").textContent = "Start 3D activity";
     exitButton.textContent = "Back to menu";
     trackingLabel.textContent = "3D preview";
     document.getElementById("thoughtBubble").textContent = "Start the 3D preview to explore the scene.";

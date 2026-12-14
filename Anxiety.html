@@ -25,19 +25,20 @@
             <p>
                 Anxiety can be a normal response to a perceived threat. It becomes more concerning when it persists or disrupts daily life.
             </p>
-            <ul>
-                <li><strong>Step 1:</strong> Quick 3-question check</li>
-                <li><strong>Step 2:</strong> Test calming vs unhelpful replies</li>
-            </ul>
+            <p class="activity-preview">In the activity: 3 questions and the Response Lab</p>
             <fieldset class="topic-check" data-feedback="Correct. Pay attention to how long the anxiety lasts and how it affects daily life.">
-                <legend>Before you start</legend>
+                <legend>Required question</legend>
+                <p class="topic-instruction" tabindex="-1">Choose the correct answer to unlock <span>Start AR</span>.</p>
                 <p>When can anxiety be a sign of a more lasting problem?</p>
                 <button type="button" class="q-opt-btn">When nerves ease after an event ends</button>
                 <button type="button" class="q-opt-btn">When someone feels briefly nervous before a challenge</button>
                 <button type="button" class="q-opt-btn" data-correct>When it persists or regularly disrupts daily activities</button>
                 <p class="topic-feedback" role="status"></p>
             </fieldset>
-            <button class="dismiss-btn" id="startArBtn" type="button" disabled>Start AR</button>
+            <button class="dismiss-btn is-locked" id="startArBtn" type="button" disabled>
+                <span class="locked-label">🔒 Answer the question first</span>
+                <span class="start-label">Start AR</span>
+            </button>
             <button class="dismiss-btn ar-guide-btn" id="introGuideBtn" type="button">Watch introduction</button>
             <p id="arStartStatus" class="ar-start-status" role="status"></p>
         </div>

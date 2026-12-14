@@ -23,19 +23,20 @@
             <p>
                 Depression can involve a lasting low mood, loss of interest in activities, or pulling away from other people.
             </p>
-            <ul>
-                <li><strong>Step 1:</strong> Four questions about the introduction</li>
-                <li><strong>Step 2:</strong> Try responses & see impact</li>
-            </ul>
+            <p class="activity-preview">In the activity: 4 questions and the Response Lab</p>
             <fieldset class="topic-check" data-feedback="Correct. Losing interest over time is one possible sign of depression.">
-                <legend>Before you start</legend>
+                <legend>Required question</legend>
+                <p class="topic-instruction" tabindex="-1">Choose the correct answer to unlock <span>Start AR</span>.</p>
                 <p>Which example could be a sign of depression?</p>
                 <button type="button" class="q-opt-btn">Feeling disappointed after one setback</button>
                 <button type="button" class="q-opt-btn" data-correct>Gradually losing interest in activities you used to enjoy</button>
                 <button type="button" class="q-opt-btn">Feeling tired after an unusually busy day</button>
                 <p class="topic-feedback" role="status"></p>
             </fieldset>
-            <button class="dismiss-btn" id="startArBtn" type="button" disabled>Start AR</button>
+            <button class="dismiss-btn is-locked" id="startArBtn" type="button" disabled>
+                <span class="locked-label">🔒 Answer the question first</span>
+                <span class="start-label">Start AR</span>
+            </button>
             <button class="dismiss-btn ar-guide-btn" id="introGuideBtn" type="button">Watch introduction</button>
             <p id="arStartStatus" class="ar-start-status" role="status"></p>
         </div>

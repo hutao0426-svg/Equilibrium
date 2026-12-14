@@ -7,6 +7,8 @@
     const startArBtn = document.getElementById("startArBtn");
     const topicCheck = document.querySelector(".topic-check");
     const topicChoices = topicCheck?.querySelectorAll("button");
+    const instruction = topicCheck?.querySelector(".topic-instruction");
+    const dismissVideoBtn = document.getElementById("dismissVideoBtn");
     let opener;
 
     if (topicCheck) {
@@ -16,13 +18,18 @@
                 for (const option of topicChoices) option.classList.remove("is-incorrect");
                 if (!choice.hasAttribute("data-correct")) {
                     choice.classList.add("is-incorrect");
-                    feedback.textContent = "Try again. Use the topic summary above.";
+                    feedback.textContent = "Not quite. Choose another answer to unlock the activity.";
+                    feedback.scrollIntoView({ block: "nearest" });
                     return;
                 }
 
                 choice.classList.add("is-correct");
+                topicCheck.querySelector("legend").textContent = "✓ Question complete";
+                instruction.hidden = true;
+                topicCheck.classList.add("is-complete");
                 feedback.textContent = topicCheck.dataset.feedback;
                 for (const option of topicChoices) option.disabled = true;
+                startArBtn.classList.remove("is-locked");
                 startArBtn.disabled = false;
                 startArBtn.focus();
             });
@@ -34,7 +41,9 @@
     }
 
     function openVideoPrompt(event) {
-        opener = event?.currentTarget ?? (startArBtn?.disabled ? topicChoices?.[0] : startArBtn);
+        const needsAnswer = startArBtn.classList.contains("is-locked");
+        dismissVideoBtn.textContent = needsAnswer ? "Continue to question →" : "Close introduction →";
+        opener = needsAnswer ? instruction : (event?.currentTarget ?? startArBtn);
         videoModal.classList.add("open");
         closeVideoX?.focus();
         if (!guideVideo) return;
@@ -69,7 +78,7 @@
     guideVideo?.addEventListener("playing", () => { playbackStatus.textContent = ""; });
     document.getElementById("introGuideBtn")?.addEventListener("click", openVideoPrompt);
     document.getElementById("videoPromptBtn")?.addEventListener("click", openVideoPrompt);
-    document.getElementById("dismissVideoBtn")?.addEventListener("click", dismissVideoPrompt);
+    dismissVideoBtn?.addEventListener("click", dismissVideoPrompt);
     closeVideoX?.addEventListener("click", dismissVideoPrompt);
     if (videoModal) {
         videoModal.addEventListener("click", (e) => {

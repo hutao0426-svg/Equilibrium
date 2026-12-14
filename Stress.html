@@ -25,19 +25,20 @@
             <p>
                 Short-term stress can help you focus on a challenge. Ongoing pressure can make it harder to rest and recover.
             </p>
-            <ul>
-                <li><strong>Step 1:</strong> Quick 3-question check</li>
-                <li><strong>Step 2:</strong> Test helpful vs high-pressure replies</li>
-            </ul>
+            <p class="activity-preview">In the activity: 3 questions and the Response Lab</p>
             <fieldset class="topic-check" data-feedback="Correct. Short-term stress can help you focus on a manageable challenge.">
-                <legend>Before you start</legend>
+                <legend>Required question</legend>
+                <p class="topic-instruction" tabindex="-1">Choose the correct answer to unlock <span>Start AR</span>.</p>
                 <p>Which example shows stress helping with a challenge?</p>
                 <button type="button" class="q-opt-btn" data-correct>Feeling alert before a deadline and relaxing once it is over</button>
                 <button type="button" class="q-opt-btn">Staying tense and losing sleep for several weeks</button>
                 <button type="button" class="q-opt-btn">Feeling too overwhelmed by competing deadlines to focus</button>
                 <p class="topic-feedback" role="status"></p>
             </fieldset>
-            <button class="dismiss-btn" id="startArBtn" type="button" disabled>Start AR</button>
+            <button class="dismiss-btn is-locked" id="startArBtn" type="button" disabled>
+                <span class="locked-label">🔒 Answer the question first</span>
+                <span class="start-label">Start AR</span>
+            </button>
             <button class="dismiss-btn ar-guide-btn" id="introGuideBtn" type="button">Watch introduction</button>
             <p id="arStartStatus" class="ar-start-status" role="status"></p>
         </div>
