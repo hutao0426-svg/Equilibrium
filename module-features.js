@@ -5,7 +5,7 @@ const takeaways = {
     example: "Would you like help with the laundry, or would you rather I just sit with you?"
   },
   anxiety: {
-    scene: "noticed the path, tree, and bench",
+    scene: "noticed the flowers, tree, and bird",
     lesson: "When someone feels overwhelmed, a calm presence can help. Ask before guiding them through a grounding exercise.",
     example: "Would you like me to sit with you for a moment? We can notice what’s around us if that feels helpful."
   },

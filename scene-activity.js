@@ -1,6 +1,7 @@
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
 import { getViewCamera, pickSceneObject } from "./ar-tracking.js";
 import { allowsInteractionMotion } from "./avatar-motion.js";
+import { createBluebird } from "./park-bird.js";
 
 const accent = 0xfcc879;
 const completedColor = 0x6ee7b7;
@@ -77,6 +78,11 @@ function tidyCorner(group) {
 }
 
 function noticePark(group) {
+  const { bird, head } = createBluebird();
+  bird.position.set(-0.34, -0.4, 0.37);
+  group.add(bird);
+  const birdParts = [];
+  bird.traverse(part => { if (part.isMesh) birdParts.push(part); });
   const marker = new THREE.Mesh(
     new THREE.TorusGeometry(0.11, 0.008, 8, 32),
     new THREE.MeshBasicMaterial({ color: accent })
@@ -86,17 +92,22 @@ function noticePark(group) {
 
   const steps = [
     { label: "Notice your surroundings", orb: [-0.22, 0.015, -0.27],
-      message: "Find and tap the glowing spot on the path." },
-    { label: "Notice the path", orb: [-0.46, -0.29, -0.14], marker: [-0.46, -0.385, -0.14],
-      message: "Notice the path underfoot. Now look for the tree." },
+      message: "Find the purple flowers and tap the gold orb above them." },
+    { label: "Notice the flowers", orb: [-0.52, -0.20, -0.31], marker: [-0.52, -0.392, -0.31],
+      message: "Notice the colour of the flowers. Now look for the tree." },
     { label: "Notice the tree", orb: [0.34, 0.21, -0.48], marker: [0.49, -0.39, -0.50],
-      message: "Notice the shape of the tree. Now look for the bench." },
-    { label: "Notice the bench", orb: [-0.07, -0.035, -0.28], marker: [0.015, -0.16, -0.24],
-      message: "You noticed the path, the tree, and the bench. Take a moment to notice where you are." }
+      message: "Notice the shape of the tree. Now find the blue bird on the grass." },
+    { label: "Notice the bird", orb: [-0.34, -0.09, 0.37], marker: [-0.34, -0.392, 0.37],
+      targets: birdParts,
+      message: "You noticed the flowers, the tree and the bird. What can you see around you?" }
   ];
 
   return {
     title: "Notice the park",
+    update(time, moving) {
+      head.rotation.y = moving ? Math.sin(time * 1.8) * 0.36 : 0;
+      head.rotation.x = moving ? -0.25 * Math.pow(Math.max(0, Math.sin(time * 2.2)), 8) : 0;
+    },
     steps,
     showStep(step) {
       marker.visible = Boolean(step.marker);
@@ -263,7 +274,7 @@ export function createSceneActivity(anchor, tracking, condition, onChange) {
     enable() { enabled = true; },
     reset,
     pick(event) {
-      if (!enabled || placementStatus?.hidden === false || !pickSceneObject(tracking, event, [orb])) return false;
+      if (!enabled || placementStatus?.hidden === false || !pickSceneObject(tracking, event, [orb, ...(steps[current]?.targets ?? [])])) return false;
       advance();
       return true;
     },
@@ -271,6 +282,7 @@ export function createSceneActivity(anchor, tracking, condition, onChange) {
       if (!enabled) return;
       const moving = allowsInteractionMotion();
       phase += delta;
+      activity.update?.(phase, moving);
       const step = steps[Math.min(current, steps.length - 1)];
       orb.position.y = step.orb[1] + (moving && current < steps.length ? Math.sin(phase * 2.8) * 0.016 : 0);
       const camera = getViewCamera(tracking);
