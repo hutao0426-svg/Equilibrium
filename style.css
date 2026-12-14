@@ -352,7 +352,7 @@ body {
     border-radius: 6px !important;
     cursor: pointer;
     transition: all 0.2s;
-    display: inline-flex !important;
+    display: inline-flex;
     align-items: center !important;
     gap: 3px;
     line-height: 1.2 !important;
@@ -1984,4 +1984,120 @@ body[data-ar-mode] .nav-brand-title {
 
 #arPlacementStatus:not([hidden]) ~ #arActionBar .symptom-orbs-button {
     visibility: hidden;
+}
+/* Mobile scene layout. Keep the centre free for taps on the model. */
+#activityOverlay {
+    --top-edge: max(8px, env(safe-area-inset-top));
+    --bottom-edge: max(8px, env(safe-area-inset-bottom));
+}
+#topNav {
+    top: var(--top-edge);
+    padding: 4px 6px;
+}
+.nav-right { gap: 4px; }
+.nav-icon-btn {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 1rem !important;
+}
+#exitArBtn, #focusView { height: 36px; font-size: .8rem; }
+#focusView { white-space: nowrap; }
+#dialogueCard { top: calc(var(--top-edge) + 52px); }
+
+.status-dot, .ar-hold-circle { animation: none; }
+body[data-ar-mode="preview"] #trackingPill { display: none; }
+#ui-panel { bottom: var(--bottom-edge) !important; }
+#ui-panel.minimized { max-height: none !important; }
+.dock-header-bar {
+    position: sticky;
+    top: -7px;
+    background: #111c30;
+    padding: 0;
+    z-index: 2;
+    cursor: default;
+}
+.dock-header-bar:hover { background: #111c30; }
+#dockToggleBtn {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+    min-height: 42px;
+    padding: 4px 6px;
+    background: rgba(var(--primary-rgb), .13);
+    color: var(--primary-light);
+    font-size: .8rem;
+    font-weight: 700;
+    text-align: left;
+}
+.dock-header-title { font-size: .8rem; color: var(--text-main); }
+.dialogue-hint-text { font-size: .75rem; color: #cbd5e1; }
+#nextThoughtBtnQuick { min-height: 34px; }
+@media (max-height: 650px) {
+    .dialogue-footer-actions { margin-top: 1px; padding: 0; border: 0; }
+    .dialogue-meta-row { margin-bottom: 1px; }
+}
+.scene-size button { height: 40px; }
+#arActionBar {
+    top: auto;
+    bottom: calc(var(--bottom-edge) + 62px);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(500px, 100% - 20px);
+    flex-direction: row;
+    justify-content: center;
+    gap: 5px;
+    pointer-events: none;
+}
+#arActionBar button { pointer-events: auto; }
+#arActionBar .ar-hold-circle { flex: none; width: 66px !important; height: 66px !important; }
+#arActionBar .ar-orb-badge {
+    min-height: 44px;
+    padding: 6px !important;
+    font-size: .76rem !important;
+    white-space: normal;
+    line-height: 1.25;
+    background-color: #121d31 !important;
+}
+#arActionBar .ar-orb-badge.done { background-color: #064e3b !important; }
+#arActionBar :is(.ar-orb-hint, .scene-activity-status) {
+    right: 0;
+    bottom: calc(100% + 5px);
+    width: 100%;
+    font-size: .8rem;
+    padding: 6px 10px;
+}
+.ar-orb-hint:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.ar-orb-hint button {
+    background: transparent;
+    padding: 0;
+    color: white;
+    font-size: 1.3rem;
+    min-width: 36px;
+    min-height: 36px;
+}
+.questions-open #arActionBar,
+.scene-only :is(#dialogueCard, #ui-panel, #arActionBar, .nav-left),
+.scene-only .nav-right > :not(#focusView),
+#arPlacementStatus:not([hidden]) ~ :is(#dialogueCard, #arActionBar, #ui-panel) {
+    display: none !important;
+}
+.scene-only #topNav { left: auto; }
+@media (max-width: 395px) {
+    #trackingPill { display: none; }
+    .scene-size button { min-width: 32px; }
+    .scene-size button:nth-child(2) { min-width: 42px; }
+    #ui-panel { padding-inline: 6px !important; }
+}
+@media (max-height: 520px) {
+    #dialogueCard { width: min(47%, 380px); left: 10px; transform: none; }
+    #arActionBar { left: auto; right: 10px; width: min(47%, 400px); transform: none; }
+    #ui-panel { max-height: 62vh; }
+    .questions-open #dialogueCard { display: none; }
 }

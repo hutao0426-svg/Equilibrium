@@ -77,7 +77,7 @@
             <button id="soundToggleBtn" class="nav-icon-btn" title="Toggle Audio / Voice">🔊</button>
             <button id="resetViewBtn" class="nav-icon-btn" title="Reposition scene">↺</button>
             <button id="videoPromptBtn" class="nav-icon-btn" title="Watch Video Guide">🎬</button>
-            <button id="helpBtn" class="nav-icon-btn" title="Open Information Guide">ℹ</button>
+            <button id="focusView" class="nav-back-btn" type="button" aria-pressed="false">Hide UI</button>
         </div>
     </header>
 
@@ -125,15 +125,17 @@
         <button id="orbProgressPill" class="ar-orb-badge" title="Reset explored orbs">
             ✨ 0/3
         </button>
-        <p id="orbHint" class="ar-orb-hint" role="status">Explore the purple orbs, or tap the gold orb to notice the path, tree and bench.</p>
+        <p id="orbHint" class="ar-orb-hint" role="status">Tap purple orbs for signs of anxiety or gold to explore the park.</p>
     </div>
 
     <!-- 4. Streamlined Bottom Interactive Dock -->
-    <main id="ui-panel">
+    <main id="ui-panel" class="minimized">
 
-        <div class="dock-header-bar" id="dockToggleBtn" title="Collapse / Expand">
-            <span class="dock-header-title" id="dockHeaderTitle">📋 Step 1: Quick Check</span>
-            <span class="dock-toggle-arrow" id="dockToggleArrow">▼</span>
+        <div class="dock-header-bar">
+            <button type="button" id="dockToggleBtn" aria-expanded="false">
+                <span class="dock-header-title" id="dockHeaderTitle">📋 Step 1: Quick Check</span>
+                <span id="dockToggleArrow">Open</span>
+            </button>
         </div>
 
         <div class="ar-distance-controls" id="arDistanceControls" role="group" aria-label="Scene distance" hidden>

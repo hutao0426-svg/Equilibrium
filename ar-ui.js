@@ -94,25 +94,43 @@
         openVideoPrompt();
     }
 
-    const helpBtn = document.getElementById("helpBtn");
-    if (helpBtn) {
-        helpBtn.addEventListener("click", (event) => {
-            if (document.body.dataset.arMode) {
-                openVideoPrompt(event);
-                return;
-            }
-            const modal = document.getElementById("introModal");
-            if (modal) modal.classList.remove("fade-out");
-        });
-    }
 
-    const dockToggleBtn = document.getElementById("dockToggleBtn");
-    const uiPanel = document.getElementById("ui-panel");
-    const dockToggleArrow = document.getElementById("dockToggleArrow");
-    if (dockToggleBtn && uiPanel) {
-        dockToggleBtn.addEventListener("click", () => {
-            const isMin = uiPanel.classList.toggle("minimized");
-            if (dockToggleArrow) dockToggleArrow.textContent = isMin ? "▲" : "▼";
-        });
+    const overlay = document.getElementById("activityOverlay");
+    const panel = document.getElementById("ui-panel");
+    const toggle = document.getElementById("dockToggleBtn");
+    const focusView = document.getElementById("focusView");
+    function showQuestions(open) {
+        panel.classList.toggle("minimized", !open);
+        overlay.classList.toggle("questions-open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        document.getElementById("dockToggleArrow").textContent = open ? "Close" : "Open";
+    }
+    function focusScene(active) {
+        overlay.classList.toggle("scene-only", active);
+        focusView.setAttribute("aria-pressed", String(active));
+        focusView.textContent = active ? "Show UI" : "Hide UI";
+    }
+    toggle.addEventListener("click", () => showQuestions(panel.classList.contains("minimized")));
+    focusView.addEventListener("click", () => focusScene(!overlay.classList.contains("scene-only")));
+    overlay.addEventListener("sceneend", () => {
+        showQuestions(false);
+        focusScene(false);
+    });
+    // A model tap can produce new guidance even with the controls hidden.
+    const guidance = new MutationObserver(() => {
+        if (overlay.classList.contains("scene-only")) focusScene(false);
+    });
+    guidance.observe(document.getElementById("thoughtBubble"), { childList: true });
+    guidance.observe(document.getElementById("arActionBar"), {
+        subtree: true, attributes: true, attributeFilter: ["hidden"]
+    });
+    const hint = document.getElementById("orbHint");
+    if (hint) {
+        const dismiss = document.createElement("button");
+        dismiss.type = "button";
+        dismiss.setAttribute("aria-label", "Dismiss orb tip");
+        dismiss.textContent = "×";
+        dismiss.addEventListener("click", () => { hint.hidden = true; });
+        hint.append(dismiss);
     }
 })();

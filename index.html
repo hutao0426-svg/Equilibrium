@@ -18,9 +18,60 @@
 
     <header>
         <h1>Equilibrium</h1>
-        <p>Web AR Application for Mental Health Awareness</p>
+        <p>Explore mental health in AR or 3D</p>
     </header>
 
+    <h2 class="section-title">Choose a topic</h2>
+
+    <!-- Main Selection UI Matrix -->
+    <main class="menu-grid">
+
+        <a class="menu-card card-dep" href="Depression.html">
+            <div>
+                <h2>Depression</h2>
+                <p>When favourite activities lose their appeal</p>
+            </div>
+            <span class="launch-btn" aria-hidden="true">→</span>
+        </a>
+
+        <a class="menu-card card-anx" href="Anxiety.html">
+            <div>
+                <h2>Anxiety</h2>
+                <p>When worries about tomorrow take over</p>
+            </div>
+            <span class="launch-btn" aria-hidden="true">→</span>
+        </a>
+
+        <a class="menu-card card-str" href="Stress.html">
+            <div>
+                <h2>Stress</h2>
+                <p>How deadlines can change the way we feel</p>
+            </div>
+            <span class="launch-btn" aria-hidden="true">→</span>
+        </a>
+
+        <a class="menu-card card-brn" href="Burnout.html">
+            <div>
+                <h2>Burnout</h2>
+                <p>Feeling drained before work even starts</p>
+            </div>
+            <span class="launch-btn" aria-hidden="true">→</span>
+        </a>
+
+    </main>
+
+    <div class="without-ar" id="without-ar">
+        <p>No camera access? <a href="#without-ar">Try without AR</a></p>
+        <nav aria-label="Conditions without AR">
+            <a href="Depression.html?mode=preview">Depression</a>
+            <a href="Anxiety.html?mode=preview">Anxiety</a>
+            <a href="Stress.html?mode=preview">Stress</a>
+            <a href="Burnout.html?mode=preview">Burnout</a>
+        </nav>
+    </div>
+
+    <details class="about-project">
+        <summary>About mental health and the project</summary>
     <!-- Overview Section: Mental Health & Its Importance -->
     <section class="intro-section">
         <div class="intro-card">
@@ -37,70 +88,6 @@
             </p>
         </div>
     </section>
-
-    <h2 class="section-title">Explore Mental Health Conditions</h2>
-
-    <!-- Main Selection UI Matrix -->
-    <main class="menu-grid">
-
-        <a class="menu-card card-dep" href="Depression.html">
-            <div>
-                <h2>Depression</h2>
-                <p>
-                    Explore the emotional experiences,
-                    thought patterns, and challenges
-                    commonly associated with depression.
-                </p>
-            </div>
-            <span class="launch-btn">Open activity</span>
-        </a>
-
-        <a class="menu-card card-anx" href="Anxiety.html">
-            <div>
-                <h2>Anxiety</h2>
-                <p>
-                    Understand excessive worry,
-                    nervousness, and uncertainty
-                    through interactive visualization.
-                </p>
-            </div>
-            <span class="launch-btn">Open activity</span>
-        </a>
-
-        <a class="menu-card card-str" href="Stress.html">
-            <div>
-                <h2>Stress</h2>
-                <p>
-                    Learn how pressure and demands
-                    can affect emotional and mental
-                    well-being.
-                </p>
-            </div>
-            <span class="launch-btn">Open activity</span>
-        </a>
-
-        <a class="menu-card card-brn" href="Burnout.html">
-            <div>
-                <h2>Burnout</h2>
-                <p>
-                    Recognize exhaustion, detachment, and a sense of reduced effectiveness
-                    linked to prolonged workplace stress.
-                </p>
-            </div>
-            <span class="launch-btn">Open activity</span>
-        </a>
-
-    </main>
-
-    <div class="without-ar" id="without-ar">
-        <p>No camera access? <a href="#without-ar">try without ar</a></p>
-        <nav aria-label="Conditions without AR">
-            <a href="Depression.html?mode=preview">Depression</a>
-            <a href="Anxiety.html?mode=preview">Anxiety</a>
-            <a href="Stress.html?mode=preview">Stress</a>
-            <a href="Burnout.html?mode=preview">Burnout</a>
-        </nav>
-    </div>
 
     <!-- SDG Alignment Section (Extra) -->
     <section class="sdg-section">
@@ -135,6 +122,8 @@
             </div>
         </div>
     </section>
+
+    </details>
 
     <!-- Project Attribution Footer -->
     <footer>

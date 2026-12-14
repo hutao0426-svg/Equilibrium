@@ -375,11 +375,16 @@ function openPreview(signal) {
   facing.add(anchor.group);
   scene.add(facing);
 
+  let userZoom = 1;
+  let fittedZoom = 1;
   function resize() {
     const { innerWidth, innerHeight } = window;
     camera.aspect = innerWidth / innerHeight;
     camera.position.set(0, 0.65, camera.aspect < 0.8 ? 3.2 : 2.6);
-    camera.lookAt(0, -0.25, 0);
+    // Keep the upper orbs below the dialogue and the floor above the controls.
+    fittedZoom = Math.min(1, camera.aspect * 1.5, Math.max(0.55, 1 - 205 / innerHeight));
+    camera.zoom = userZoom * fittedZoom;
+    camera.lookAt(0, -0.13, 0);
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight, false);
   }
@@ -399,7 +404,8 @@ function openPreview(signal) {
     addAnchor: () => anchor,
     setAnimationLoop: renderFrame => renderer.setAnimationLoop(renderFrame),
     setSize(factor) {
-      camera.zoom = factor;
+      userZoom = factor;
+      camera.zoom = userZoom * fittedZoom;
       camera.updateProjectionMatrix();
     },
     start() {
@@ -439,7 +445,7 @@ export function bindArTracking(startApp, resetApp) {
     <button type="button" aria-label="Make scene smaller">−</button>
     <button type="button" title="Reset scene size" aria-live="polite">100%</button>
     <button type="button" aria-label="Make scene larger">+</button>`;
-  document.getElementById("dockToggleArrow").before(sizeControls);
+  document.getElementById("dockToggleBtn").after(sizeControls);
   const [smaller, original, larger] = sizeControls.querySelectorAll("button");
   let percent = 100;
   function setSceneSize(value) {
@@ -501,6 +507,7 @@ export function bindArTracking(startApp, resetApp) {
     run.controller.abort();
     resetApp();
     if (orbHint) orbHint.hidden = false;
+    document.getElementById("activityOverlay").dispatchEvent(new Event("sceneend"));
     delete document.body.dataset.arMode;
     placementStatus.hidden = true;
     distanceControls.hidden = true;
