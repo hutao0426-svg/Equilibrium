@@ -5,10 +5,10 @@ export const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
 export function showViewerTip(before, previewHref) {
   if (!isIOS || navigator.xr?.requestSession || /XRViewer|WebXR Viewer/i.test(navigator.userAgent)) return;
 
-  const tip = document.createElement("aside");
+  const tip = document.createElement("details");
   tip.className = "ios-viewer-tip";
   tip.innerHTML = `
-    <strong>Using AR on an iPhone or iPad?</strong>
+    <summary>For AR on iPhone or iPad, use WebXR Viewer</summary>
     Copy this page’s link and <a href="https://apps.apple.com/app/webxr-viewer/id1295998056"
       target="_blank" rel="noopener noreferrer">download WebXR Viewer</a>.
     Open the app, paste the link into its address bar and go to the page.

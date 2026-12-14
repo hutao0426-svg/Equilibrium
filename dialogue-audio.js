@@ -2,6 +2,17 @@ export function createDialogueAudio(recordings, isMuted) {
   const audio = new Audio();
   const card = document.getElementById("dialogueCard");
   const soundwave = document.getElementById("soundwaveVisualizer");
+  const replay = card.querySelector(".dialogue-play");
+  const replyReplay = document.getElementById("replayVoiceBtn");
+  const hint = replay.querySelector(".dialogue-hint-text");
+
+  function updateReplay(text) {
+    const available = typeof recordings[text] === "string";
+    replay.disabled = isMuted() || !available;
+    if (replyReplay) replyReplay.disabled = isMuted();
+    hint.hidden = !available;
+    hint.textContent = isMuted() ? "Audio muted" : "Tap to listen";
+  }
 
   function updateIndicator() {
     const playing = !audio.paused && !audio.ended && !audio.error;
@@ -28,5 +39,5 @@ export function createDialogueAudio(recordings, isMuted) {
   audio.addEventListener("ended", updateIndicator);
   audio.addEventListener("error", updateIndicator);
   window.addEventListener("pagehide", stopDialogueAudio);
-  return { playDialogueAudio, stopDialogueAudio };
+  return { playDialogueAudio, stopDialogueAudio, updateReplay };
 }

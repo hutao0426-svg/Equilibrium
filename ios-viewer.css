@@ -3,7 +3,7 @@
     width: 100%;
     max-width: 42rem;
     margin: 0 auto 1rem;
-    padding: 14px 16px;
+    padding: 0 12px;
     background: #122338;
     border: 1px solid #326887;
     border-radius: 14px;
@@ -12,10 +12,15 @@
     font-size: 0.9rem;
     line-height: 1.55;
 }
-.ios-viewer-tip strong {
-    display: block;
-    color: white;
-    margin-bottom: 4px;
+.ios-viewer-tip summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: #dbeafe;
+    min-height: 44px;
+    padding: 11px 0;
+}
+.ios-viewer-tip[open] {
+    padding-bottom: 12px;
 }
 .ios-viewer-tip a {
     color: #7dd3fc;

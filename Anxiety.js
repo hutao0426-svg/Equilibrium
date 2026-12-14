@@ -1,9 +1,9 @@
-import { createDialogueAudio } from "./dialogue-audio.js";
+import { createDialogueAudio } from "./dialogue-audio.js?v=2";
 import { loadGLTF } from "./libs/loader.js";
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
-import { bindArTracking, pickSceneObject } from "./ar-tracking.js";
-import { createSceneActivity } from "./scene-activity.js";
-import { createModuleRecap, mountSymptomOrbButtons } from "./module-features.js";
+import { bindArTracking, pickSceneObject } from "./ar-tracking.js?v=2";
+import { createSceneActivity } from "./scene-activity.js?v=2";
+import { createModuleRecap, focusReplies, mountSymptomOrbButtons, renderReplyButtons, showQuestionFeedback } from "./module-features.js?v=2";
 import { createResponseOutcome } from "./response-outcomes.js";
 import { allowsInteractionMotion, animateInteractionUi, createAvatarMotion } from "./avatar-motion.js";
 
@@ -200,10 +200,11 @@ const breathCircleProgress = document.getElementById("breathCircleProgress");
 const orbProgressPill = document.getElementById("orbProgressPill");
 const orbHint = document.getElementById("orbHint");
 
-const { playDialogueAudio, stopDialogueAudio } = createDialogueAudio(dialogueAudioMap, () => isAudioMuted);
+const { playDialogueAudio, stopDialogueAudio, updateReplay } = createDialogueAudio(dialogueAudioMap, () => isAudioMuted);
 
 const setDialogue = (text, speaker = "Avatar Thought", mood = "Anxious") => {
   currentDialogue = text;
+  updateReplay(text);
   if (bubble) bubble.textContent = text;
   if (speakerLabel) speakerLabel.textContent = speaker;
   if (avatarMoodPill) avatarMoodPill.textContent = mood;
@@ -211,8 +212,7 @@ const setDialogue = (text, speaker = "Avatar Thought", mood = "Anxious") => {
 };
 
 if (dialogueCard) {
-  dialogueCard.addEventListener("click", (event) => {
-    if (event.target.closest("button")) return;
+  dialogueCard.querySelector(".dialogue-play").addEventListener("click", () => {
     if (currentDialogue) {
       motion?.react("consider");
       animateInteractionUi(bubble, true);
@@ -231,7 +231,8 @@ if (nextThoughtBtnQuick) {
 if (soundToggleBtn) {
   soundToggleBtn.addEventListener("click", () => {
     isAudioMuted = !isAudioMuted;
-    soundToggleBtn.textContent = isAudioMuted ? "🔇" : "🔊";
+    soundToggleBtn.textContent = isAudioMuted ? "Unmute" : "Mute";
+    updateReplay(currentDialogue);
     soundToggleBtn.title = isAudioMuted ? "Unmute Audio" : "Mute Audio";
     if (isAudioMuted) {
       stopDialogueAudio();
@@ -466,7 +467,7 @@ const startQuestionnaire = () => {
   hideResponseImpact();
   if (nextThoughtBtnQuick) nextThoughtBtnQuick.style.display = "none";
 
-  if (dockHeaderTitle) dockHeaderTitle.textContent = "📋 Step 1: Quick Check";
+  if (dockHeaderTitle) dockHeaderTitle.textContent = "Quick check";
 
   currentQuestionIndex = 0;
   userScore = 0;
@@ -564,16 +565,8 @@ const handleQuestionChoice = (qIndex, selectedIndex, optButtons) => {
       <strong class="question-feedback-label${isCorrect ? " is-correct" : ""}">${isCorrect ? "✓ Correct!" : "ℹ Note:"}</strong>
       <span class="question-explanation"> ${q.explanation}</span>
     `;
-    feedbackArea.style.display = "block";
+    showQuestionFeedback(questionnairePanel, () => renderQuestion(++currentQuestionIndex));
     animateInteractionUi(feedbackArea);
-  }
-
-  const nextBtn = document.getElementById("qNextBtn");
-  if (nextBtn) {
-    nextBtn.addEventListener("click", () => {
-      currentQuestionIndex++;
-      renderQuestion(currentQuestionIndex);
-    });
   }
 };
 
@@ -596,7 +589,7 @@ const renderQuestionnaireSummary = () => {
     </div>
 
     <button id="unlockResponseLabBtn">
-      Go to Step 2: Response Lab →
+      Open Response Lab
     </button>
   `;
 
@@ -617,7 +610,7 @@ const activateResponseLab = () => {
   stopDialogueAudio();
   resetSceneLighting();
 
-  if (dockHeaderTitle) dockHeaderTitle.textContent = "💬 Step 2: Response Lab";
+  if (dockHeaderTitle) dockHeaderTitle.textContent = "Response Lab";
 
   if (questionnairePanel) questionnairePanel.style.display = "none";
   hideResponseImpact();
@@ -629,7 +622,7 @@ const activateResponseLab = () => {
 
   renderResponseChoices();
 
-  if (infoPanel) infoPanel.textContent = "Tap any card below.";
+  if (infoPanel) infoPanel.textContent = "Choose a reply to see how the avatar responds.";
 };
 
 const renderResponseChoices = () => {
@@ -639,29 +632,8 @@ const renderResponseChoices = () => {
     ? interactiveResponses
     : interactiveResponses.filter((r) => r.category === currentCategoryFilter);
 
-  choices.innerHTML = filtered
-    .map(
-      (resp) => `
-      <div class="response-card" data-id="${resp.id}">
-        <div class="card-quote">"${resp.userQuote}"</div>
-      </div>
-    `
-    )
-    .join("");
-
+  renderReplyButtons(choices, filtered, handleSelectResponse);
   animateInteractionUi(choices);
-  choices.querySelectorAll(".response-card").forEach((card) => {
-    card.setAttribute("tabindex", "0");
-    card.setAttribute("role", "button");
-    card.addEventListener("keydown", event => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      card.click();
-    });
-    card.addEventListener("click", () => {
-      handleSelectResponse(card.getAttribute("data-id"));
-    });
-  });
 };
 
 const handleSelectResponse = (responseId) => {
@@ -714,7 +686,7 @@ const handleSelectResponse = (responseId) => {
     }
   }
 
-  if (infoPanel) infoPanel.textContent = "Tap dialogue to replay voice.";
+  if (infoPanel) infoPanel.textContent = "";
 };
 
 if (responseFiltersRow) {
@@ -741,7 +713,8 @@ if (returnBtn) {
 
     setDialogue(labThought, "Avatar Thought", "Worried");
     animateInteractionUi(choices);
-    if (infoPanel) infoPanel.textContent = "Select a card to test.";
+    focusReplies(choices);
+    if (infoPanel) infoPanel.textContent = "Choose another reply to compare.";
   });
 }
 
@@ -767,7 +740,7 @@ if (reviewAssessmentBtn) {
           <span class="assessment-status">
             CHECK SUMMARY
           </span>
-          <button id="closeReviewBtn">×</button>
+          <button id="closeReviewBtn" aria-label="Close quiz summary">×</button>
         </div>
 
         <div class="assessment-traits">
@@ -787,9 +760,11 @@ if (reviewAssessmentBtn) {
       const closeReviewBtn = document.getElementById("closeReviewBtn");
       animateInteractionUi(questionnairePanel);
       const returnToLabBtn = document.getElementById("returnToLabBtn");
+      closeReviewBtn.focus();
       const backHandler = () => {
         questionnairePanel.style.display = "none";
         responseLabArea.style.display = "block";
+        reviewAssessmentBtn.focus();
         animateInteractionUi(choices);
       };
       if (closeReviewBtn) closeReviewBtn.addEventListener("click", backHandler);

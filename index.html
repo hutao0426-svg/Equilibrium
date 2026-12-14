@@ -2,135 +2,103 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EQUILIBRIUM - Main Menu</title>
-    <!-- Google Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Separate Stylesheet -->
-    <link rel="stylesheet" href="index-style.css">
-    <link rel="stylesheet" href="ios-viewer.css">
-    <script type="module">
-        import { showViewerTip } from "./ios-viewer.js";
-        showViewerTip(document.querySelector(".menu-grid"), "#without-ar");
-    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Equilibrium | Mental health in AR and 3D</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+    <link rel="stylesheet" href="index-style.css?v=2">
+    <link rel="stylesheet" href="ios-viewer.css?v=2">
 </head>
 <body>
-
-    <header>
-        <h1>Equilibrium</h1>
-        <p>Explore mental health in AR or 3D</p>
-    </header>
-
-    <h2 class="section-title">Choose a topic</h2>
-
-    <!-- Main Selection UI Matrix -->
-    <main class="menu-grid">
-
-        <a class="menu-card card-dep" href="Depression.html">
-            <div>
-                <h2>Depression</h2>
-                <p>When favourite activities lose their appeal</p>
-            </div>
-            <span class="launch-btn" aria-hidden="true">→</span>
-        </a>
-
-        <a class="menu-card card-anx" href="Anxiety.html">
-            <div>
-                <h2>Anxiety</h2>
-                <p>When worries about tomorrow take over</p>
-            </div>
-            <span class="launch-btn" aria-hidden="true">→</span>
-        </a>
-
-        <a class="menu-card card-str" href="Stress.html">
-            <div>
-                <h2>Stress</h2>
-                <p>How deadlines can change the way we feel</p>
-            </div>
-            <span class="launch-btn" aria-hidden="true">→</span>
-        </a>
-
-        <a class="menu-card card-brn" href="Burnout.html">
-            <div>
-                <h2>Burnout</h2>
-                <p>Feeling drained before work even starts</p>
-            </div>
-            <span class="launch-btn" aria-hidden="true">→</span>
-        </a>
-
-    </main>
-
-    <div class="without-ar" id="without-ar">
-        <p>No camera access? <a href="#without-ar">Try without AR</a></p>
-        <nav aria-label="Conditions without AR">
-            <a href="Depression.html?mode=preview">Depression</a>
-            <a href="Anxiety.html?mode=preview">Anxiety</a>
-            <a href="Stress.html?mode=preview">Stress</a>
-            <a href="Burnout.html?mode=preview">Burnout</a>
+    <main id="topics">
+        <header>
+            <p class="brand">Equilibrium</p>
+            <h1>What would you say?</h1>
+            <p id="mode" aria-live="polite">Choose a story to practise offering support in augmented reality (AR).</p>
+        </header>
+        <nav class="stories" aria-label="Choose a mental health topic">
+            <a href="Depression.html" class="depression">
+                <img src="assets/previews/depression.png" alt="" width="384" height="384">
+                <div>
+                    <h2>Depression</h2>
+                    <p>“I don’t feel like doing anything today.”</p>
+                </div>
+            </a>
+            <a href="Anxiety.html" class="anxiety">
+                <img src="assets/previews/anxiety.png" alt="" width="384" height="384">
+                <div>
+                    <h2>Anxiety</h2>
+                    <p>“What if everything goes wrong tomorrow?”</p>
+                </div>
+            </a>
+            <a href="Stress.html" class="stress">
+                <img src="assets/previews/stress.png" alt="" width="384" height="384">
+                <div>
+                    <h2>Stress</h2>
+                    <p>“My deadlines keep piling up and I can’t keep up.”</p>
+                </div>
+            </a>
+            <a href="Burnout.html" class="burnout">
+                <img src="assets/previews/burnout.png" alt="" width="384" height="384">
+                <div>
+                    <h2>Burnout</h2>
+                    <p>“Work I used to do confidently now feels out of reach.”</p>
+                </div>
+            </a>
         </nav>
-    </div>
-
-    <details class="about-project">
-        <summary>About mental health and the project</summary>
-    <!-- Overview Section: Mental Health & Its Importance -->
-    <section class="intro-section">
-        <div class="intro-card">
-            <h2>What is Mental Health?</h2>
-            <p>
-                Mental health encompasses our emotional, psychological, and social well-being. It shapes how we think, feel, and act in our daily lives, influencing how we manage stress, build relationships, and make decisions across every stage of life.
-            </p>
-        </div>
-
-        <div class="intro-card">
-            <h2>Why It Matters</h2>
-            <p>
-                Prioritizing mental health fosters resilience, empathy, and personal balance. Understanding emotional challenges reduces social stigma, encouraging individuals to seek support early and create safer environments for growth and recovery.
-            </p>
-        </div>
-    </section>
-
-    <!-- SDG Alignment Section (Extra) -->
-    <section class="sdg-section">
-        <div class="sdg-header">
-            <h2>Alignment with Sustainable Development Goals</h2>
-            <p>Equilibrium directly supports the United Nations SDGs for global well-being and education.</p>
-        </div>
-
-        <div class="sdg-grid">
-            <div class="sdg-card">
-                <span class="sdg-badge badge-sdg3">SDG 3</span>
-                <h3>Good Health & Well-being</h3>
-                <p>
-                    Promoting mental health wellness and reducing social stigma by offering interactive Web AR visualization of emotional conditions.
-                </p>
-            </div>
-
-            <div class="sdg-card">
-                <span class="sdg-badge badge-sdg4">SDG 4</span>
-                <h3>Quality Education</h3>
-                <p>
-                    Providing innovative, accessible, technology-driven educational resources to increase public mental health literacy.
-                </p>
-            </div>
-
-            <div class="sdg-card">
-                <span class="sdg-badge badge-sdg10">SDG 10</span>
-                <h3>Reduced Inequalities</h3>
-                <p>
-                    Ensuring open web access to mental health awareness tools regardless of geographical location or economic background.
-                </p>
-            </div>
-        </div>
-    </section>
-
-    </details>
-
-    <!-- Project Attribution Footer -->
+        <p class="switch-mode">
+            <span id="mode-note">No camera access?</span>
+            <a id="switch" href="#without-ar">Try without AR</a>
+        </p>
+        <details>
+            <summary>About mental health and this project</summary>
+            <h2>Why practise a conversation?</h2>
+            <p>Mental health affects how we feel, handle everyday pressure and connect with other people. When a friend tells you they’re struggling, it can be hard to know what to say.</p>
+            <p>In Equilibrium, you can listen to a fictional character, explore their surroundings and try different replies in the Response Lab. Each scene shows one possible experience.</p>
+            <h2>UN Sustainable Development Goals</h2>
+            <dl>
+                <dt>SDG 3 · Good Health and Well-being</dt>
+                <dd>The stories give you a chance to practise listening and offering support.</dd>
+                <dt>SDG 4 · Quality Education</dt>
+                <dd>Short videos and questions introduce each topic before you try a conversation.</dd>
+                <dt>SDG 10 · Reduced Inequalities</dt>
+                <dd>The 3D option lets you take part without a camera or an AR-compatible phone.</dd>
+            </dl>
+        </details>
+    </main>
     <footer>
-        <strong>EQUILIBRIUM • Final Year Project Prototype</strong><br>
-        Mohamad Aiman Bin Azrie (BI23110399) • Supervisor: Miss Annecia Yoag<br>
-        Faculty of Computing and Informatics • Universiti Malaysia Sabah, Labuan International Campus 2026
+        <strong>Equilibrium · Final Year Project Prototype</strong><br>
+        Mohamad Aiman Bin Azrie (BI23110399) · Supervisor: Miss Annecia Yoag<br>
+        Faculty of Computing and Informatics · Universiti Malaysia Sabah, Labuan International Campus 2026
     </footer>
+    <script type="module">
+        import { showViewerTip } from "./ios-viewer.js?v=2";
 
+        const stories = document.querySelector(".stories");
+        const mode = document.getElementById("mode");
+        const arDescription = mode.textContent;
+        const switchLink = document.getElementById("switch");
+        const tip = showViewerTip(stories, "#without-ar");
+
+        // Keep the same four choices when returning from a camera-free activity.
+        function syncMode() {
+            const preview = location.hash === "#without-ar";
+            for (const link of stories.querySelectorAll("a")) {
+                link.search = preview ? "?mode=preview" : "";
+            }
+            if (tip) tip.hidden = preview;
+            mode.textContent = preview
+                ? "Choose a story to practise offering support in 3D. No camera needed."
+                : arDescription;
+            document.getElementById("mode-note").textContent = preview ? "Using 3D" : "No camera access?";
+            switchLink.href = preview ? "#topics" : "#without-ar";
+            switchLink.textContent = preview ? "Switch to AR" : "Try without AR";
+        }
+        syncMode();
+        window.addEventListener("hashchange", () => {
+            syncMode();
+            stories.querySelector("a").focus({ preventScroll: true });
+            document.getElementById("topics").scrollIntoView();
+        });
+    </script>
 </body>
 </html>

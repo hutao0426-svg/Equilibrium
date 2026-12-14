@@ -1,11 +1,11 @@
 import { createResponseOutcome } from "./response-outcomes.js";
 import { createWorkplaceOutcome } from "./workplace-outcome.js";
-import { createDialogueAudio } from "./dialogue-audio.js";
+import { createDialogueAudio } from "./dialogue-audio.js?v=2";
 import { loadGLTF } from "./libs/loader.js";
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
-import { bindArTracking, pickSceneObject } from "./ar-tracking.js";
-import { createSceneActivity } from "./scene-activity.js";
-import { createModuleRecap, mountSymptomOrbButtons } from "./module-features.js";
+import { bindArTracking, pickSceneObject } from "./ar-tracking.js?v=2";
+import { createSceneActivity } from "./scene-activity.js?v=2";
+import { createModuleRecap, focusReplies, mountSymptomOrbButtons, renderReplyButtons, showQuestionFeedback } from "./module-features.js?v=2";
 import { allowsInteractionMotion, animateInteractionUi, createAvatarMotion, responseGestures } from "./avatar-motion.js";
 
 export function initializeWorkplaceAr({
@@ -81,10 +81,11 @@ export function initializeWorkplaceAr({
   const orbProgressPill = document.getElementById("orbProgressPill");
   const orbHint = document.getElementById("orbHint");
 
-  const { playDialogueAudio, stopDialogueAudio } = createDialogueAudio(dialogueAudioMap, () => isAudioMuted);
+  const { playDialogueAudio, stopDialogueAudio, updateReplay } = createDialogueAudio(dialogueAudioMap, () => isAudioMuted);
 
   const setDialogue = (text, speaker = "Avatar Thought", mood = initialMood) => {
     currentDialogue = text;
+    updateReplay(text);
     if (bubble) bubble.textContent = text;
     if (speakerLabel) speakerLabel.textContent = speaker;
     if (avatarMoodPill) avatarMoodPill.textContent = mood;
@@ -92,8 +93,7 @@ export function initializeWorkplaceAr({
   };
 
   if (dialogueCard) {
-    dialogueCard.addEventListener("click", (event) => {
-      if (event.target.closest("button")) return;
+    dialogueCard.querySelector(".dialogue-play").addEventListener("click", () => {
       if (currentDialogue) {
         motion?.react("consider");
         animateInteractionUi(bubble, true);
@@ -112,7 +112,8 @@ export function initializeWorkplaceAr({
   if (soundToggleBtn) {
     soundToggleBtn.addEventListener("click", () => {
       isAudioMuted = !isAudioMuted;
-      soundToggleBtn.textContent = isAudioMuted ? "🔇" : "🔊";
+      soundToggleBtn.textContent = isAudioMuted ? "Unmute" : "Mute";
+      updateReplay(currentDialogue);
       soundToggleBtn.title = isAudioMuted ? "Unmute Audio" : "Mute Audio";
       if (isAudioMuted) {
         stopDialogueAudio();
@@ -339,7 +340,7 @@ export function initializeWorkplaceAr({
     hideResponseImpact();
     if (nextThoughtBtnQuick) nextThoughtBtnQuick.style.display = "none";
 
-    if (dockHeaderTitle) dockHeaderTitle.textContent = "📋 Step 1: Quick Check";
+    if (dockHeaderTitle) dockHeaderTitle.textContent = "Quick check";
 
     currentQuestionIndex = 0;
     userScore = 0;
@@ -437,16 +438,8 @@ export function initializeWorkplaceAr({
         <strong class="question-feedback-label${isCorrect ? " is-correct" : ""}">${isCorrect ? "✓ Correct!" : "ℹ Note:"}</strong>
         <span class="question-explanation"> ${q.explanation}</span>
       `;
-      feedbackArea.style.display = "block";
+      showQuestionFeedback(questionnairePanel, () => renderQuestion(++currentQuestionIndex));
       animateInteractionUi(feedbackArea);
-    }
-
-    const nextBtn = document.getElementById("qNextBtn");
-    if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
-        currentQuestionIndex++;
-        renderQuestion(currentQuestionIndex);
-      });
     }
   };
 
@@ -467,7 +460,7 @@ export function initializeWorkplaceAr({
       </div>
 
       <button id="unlockResponseLabBtn">
-        Go to Step 2: Response Lab →
+        Open Response Lab
       </button>
     `;
 
@@ -488,7 +481,7 @@ export function initializeWorkplaceAr({
     stopDialogueAudio();
     resetSceneLighting();
 
-    if (dockHeaderTitle) dockHeaderTitle.textContent = "💬 Step 2: Response Lab";
+    if (dockHeaderTitle) dockHeaderTitle.textContent = "Response Lab";
 
     if (questionnairePanel) questionnairePanel.style.display = "none";
     hideResponseImpact();
@@ -500,7 +493,7 @@ export function initializeWorkplaceAr({
 
     renderResponseChoices();
 
-    if (infoPanel) infoPanel.textContent = "Tap any card below.";
+    if (infoPanel) infoPanel.textContent = "Choose a reply to see how the avatar responds.";
   };
 
   const renderResponseChoices = () => {
@@ -510,29 +503,8 @@ export function initializeWorkplaceAr({
       ? interactiveResponses
       : interactiveResponses.filter((r) => r.category === currentCategoryFilter);
 
-    choices.innerHTML = filtered
-      .map(
-        (resp) => `
-        <div class="response-card" data-id="${resp.id}">
-          <div class="card-quote">"${resp.userQuote}"</div>
-        </div>
-      `
-      )
-      .join("");
-
+    renderReplyButtons(choices, filtered, handleSelectResponse);
     animateInteractionUi(choices);
-    choices.querySelectorAll(".response-card").forEach((card) => {
-      card.tabIndex = 0;
-      card.setAttribute("role", "button");
-      card.addEventListener("keydown", event => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        event.preventDefault();
-        card.click();
-      });
-      card.addEventListener("click", () => {
-        handleSelectResponse(card.getAttribute("data-id"));
-      });
-    });
   };
 
   const handleSelectResponse = (responseId) => {
@@ -585,7 +557,7 @@ export function initializeWorkplaceAr({
       }
     }
 
-    if (infoPanel) infoPanel.textContent = "Tap dialogue to replay voice.";
+    if (infoPanel) infoPanel.textContent = "";
   };
 
   if (responseFiltersRow) {
@@ -611,7 +583,8 @@ export function initializeWorkplaceAr({
       if (choices) choices.style.display = "flex";
 
       setDialogue(labThought, "Avatar Thought", thoughtMood);
-      if (infoPanel) infoPanel.textContent = "Select a card to test.";
+      focusReplies(choices);
+      if (infoPanel) infoPanel.textContent = "Choose another reply to compare.";
     });
   }
 
@@ -637,7 +610,7 @@ export function initializeWorkplaceAr({
             <span class="assessment-status">
               CHECK SUMMARY
             </span>
-            <button id="closeReviewBtn">×</button>
+            <button id="closeReviewBtn" aria-label="Close quiz summary">×</button>
           </div>
 
           <div class="assessment-traits">
@@ -655,9 +628,11 @@ export function initializeWorkplaceAr({
         animateInteractionUi(questionnairePanel);
         const closeReviewBtn = document.getElementById("closeReviewBtn");
         const returnToLabBtn = document.getElementById("returnToLabBtn");
+        closeReviewBtn.focus();
         const backHandler = () => {
           questionnairePanel.style.display = "none";
           responseLabArea.style.display = "block";
+          reviewAssessmentBtn.focus();
         };
         if (closeReviewBtn) closeReviewBtn.addEventListener("click", backHandler);
         if (returnToLabBtn) returnToLabBtn.addEventListener("click", backHandler);

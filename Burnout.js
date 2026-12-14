@@ -1,4 +1,4 @@
-import { initializeWorkplaceAr } from "./workplace-ar.js";
+import { initializeWorkplaceAr } from "./workplace-ar.js?v=2";
 
 const thoughts = [
   "I used to finish the workday tired. Lately I feel drained before it even starts.",

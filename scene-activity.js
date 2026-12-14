@@ -1,5 +1,5 @@
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
-import { getViewCamera, pickSceneObject } from "./ar-tracking.js";
+import { getViewCamera, pickSceneObject } from "./ar-tracking.js?v=2";
 import { allowsInteractionMotion } from "./avatar-motion.js";
 import { createBluebird } from "./park-bird.js";
 

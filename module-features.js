@@ -87,7 +87,6 @@ export function createModuleRecap(condition, getProgress, stopAudio) {
   content.querySelector("button").addEventListener("click", () => {
     dialog.close();
     back.click();
-    document.querySelector("#choices .response-card")?.focus();
   });
 
   return {
@@ -97,6 +96,49 @@ export function createModuleRecap(condition, getProgress, stopAudio) {
       dialog.close();
     }
   };
+}
+
+// Keep the explanation and its action together in the scrollable quiz panel.
+export function showQuestionFeedback(panel, onNext) {
+  const feedback = panel.querySelector("#qFeedbackArea");
+  const next = panel.querySelector("#qNextBtn");
+  feedback.style.display = "block";
+  next.setAttribute("aria-describedby", "qExplanationText");
+  next.focus({ preventScroll: true });
+  feedback.scrollIntoView({ block: "end" });
+  next.addEventListener("click", () => {
+    onNext();
+    panel.closest("#ui-panel").scrollTop = 0;
+    const heading = panel.querySelector(".question-heading, .assessment-heading");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }, { once: true });
+}
+
+export function focusReplies(choices) {
+  choices.closest("#ui-panel").scrollTop = 0;
+  choices.querySelector("button")?.focus({ preventScroll: true });
+}
+
+export function renderReplyButtons(choices, responses, onSelect) {
+  choices.replaceChildren(...responses.map(response => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "response-card card-quote";
+    button.textContent = `“${response.userQuote}”`;
+    button.addEventListener("click", () => {
+      onSelect(response.id);
+      const heading = document.querySelector("#impactPanel h3");
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+    });
+    return button;
+  }));
+  focusReplies(choices);
 }
 
 export function mountSymptomOrbButtons(orbs, onSelect, signal) {

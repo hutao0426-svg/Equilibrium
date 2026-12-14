@@ -1,5 +1,6 @@
 (() => {
     const videoModal = document.getElementById("videoModal");
+    const intro = document.getElementById("introModal");
     const guideVideo = document.getElementById("guideVideo");
     const onDemandVideoSource = guideVideo?.dataset.src;
     const playbackStatus = document.getElementById("guidePlaybackStatus");
@@ -42,8 +43,9 @@
 
     function openVideoPrompt(event) {
         const needsAnswer = startArBtn.classList.contains("is-locked");
-        dismissVideoBtn.textContent = needsAnswer ? "Continue to question →" : "Close introduction →";
+        dismissVideoBtn.textContent = needsAnswer ? "Continue to question" : "Close introduction";
         opener = needsAnswer ? instruction : (event?.currentTarget ?? startArBtn);
+        intro.inert = true;
         videoModal.classList.add("open");
         closeVideoX?.focus();
         if (!guideVideo) return;
@@ -71,6 +73,7 @@
             guideVideo.load();
         }
         videoModal.classList.remove("open");
+        intro.inert = intro.classList.contains("fade-out");
         opener?.focus();
     }
 
@@ -85,7 +88,10 @@
             if (e.target === videoModal) dismissVideoPrompt();
         });
         videoModal.addEventListener("keydown", event => {
-            if (event.key === "Escape") dismissVideoPrompt();
+            if (event.key === "Escape") {
+                event.stopPropagation();
+                dismissVideoPrompt();
+            }
         });
     }
 
@@ -93,7 +99,6 @@
     if (autoplayIntro && performance.getEntriesByType("navigation")[0]?.type !== "reload") {
         openVideoPrompt();
     }
-
 
     const overlay = document.getElementById("activityOverlay");
     const panel = document.getElementById("ui-panel");
@@ -108,10 +113,21 @@
     function focusScene(active) {
         overlay.classList.toggle("scene-only", active);
         focusView.setAttribute("aria-pressed", String(active));
-        focusView.textContent = active ? "Show UI" : "Hide UI";
+        focusView.textContent = active ? "Show controls" : "Hide";
+        focusView.setAttribute("aria-label", active ? "Show controls" : "Hide controls");
     }
     toggle.addEventListener("click", () => showQuestions(panel.classList.contains("minimized")));
     focusView.addEventListener("click", () => focusScene(!overlay.classList.contains("scene-only")));
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || event.defaultPrevented || document.querySelector("dialog[open]")) return;
+        if (overlay.classList.contains("scene-only")) {
+            focusScene(false);
+            focusView.focus();
+        } else if (overlay.classList.contains("questions-open")) {
+            showQuestions(false);
+            toggle.focus();
+        }
+    });
     overlay.addEventListener("sceneend", () => {
         showQuestions(false);
         focusScene(false);

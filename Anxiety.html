@@ -2,14 +2,14 @@
 <html lang="en" data-condition="anxiety">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>EQUILIBRIUM - Anxiety AR Demonstration</title>
     <!-- Google Font -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
 
-    <script src="ar-ui.js" defer></script>
-    <script type="module" src="Anxiety.js"></script>
+    <script src="ar-ui.js?v=2" defer></script>
+    <script type="module" src="Anxiety.js?v=2"></script>
 </head>
 <body>
 <div id="activityOverlay">
@@ -18,14 +18,13 @@
     <div id="introModal">
         <div class="intro-card">
             <div class="intro-badge-row">
-                <span class="intro-sdg-tag">UN SDG 3 • Good Health</span>
+                <a class="topic-return" href="index.html">Back to topics</a>
                 <span class="intro-brand-caption">Web AR</span>
             </div>
             <h2>Anxiety Awareness</h2>
             <p>
                 Anxiety can be a normal response to a perceived threat. It becomes more concerning when it persists or disrupts daily life.
             </p>
-            <p class="activity-preview">In the activity: 3 questions and the Response Lab</p>
             <fieldset class="topic-check" data-feedback="Correct. Pay attention to how long the anxiety lasts and how it affects daily life.">
                 <legend>Required question</legend>
                 <p class="topic-instruction" tabindex="-1">Choose the correct answer to unlock <span>Start AR</span>.</p>
@@ -36,7 +35,7 @@
                 <p class="topic-feedback" role="status"></p>
             </fieldset>
             <button class="dismiss-btn is-locked" id="startArBtn" type="button" disabled>
-                <span class="locked-label">🔒 Answer the question first</span>
+                <span class="locked-label">Answer the question first</span>
                 <span class="start-label">Start AR</span>
             </button>
             <button class="dismiss-btn ar-guide-btn" id="introGuideBtn" type="button">Watch introduction</button>
@@ -48,7 +47,7 @@
     <div id="videoModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
         <div class="video-card">
             <div class="video-header">
-                <span class="video-title" id="guideTitle">🎬 What is Anxiety?</span>
+                <span class="video-title" id="guideTitle">What is anxiety?</span>
                 <button class="video-close-x" id="closeVideoX" type="button" aria-label="Close video">×</button>
             </div>
             <div class="video-box" id="videoBoxContainer">
@@ -74,10 +73,10 @@
                 <span id="trackingStatusText">AR ready</span>
             </div>
 
-            <button id="soundToggleBtn" class="nav-icon-btn" title="Toggle Audio / Voice">🔊</button>
-            <button id="resetViewBtn" class="nav-icon-btn" title="Reposition scene">↺</button>
-            <button id="videoPromptBtn" class="nav-icon-btn" title="Watch Video Guide">🎬</button>
-            <button id="focusView" class="nav-back-btn" type="button" aria-pressed="false">Hide UI</button>
+            <button id="soundToggleBtn" class="nav-icon-btn" title="Mute dialogue">Mute</button>
+            <button id="resetViewBtn" class="nav-icon-btn" title="Reposition scene">Reset</button>
+            <button id="videoPromptBtn" class="nav-icon-btn" title="Watch introduction">Video</button>
+            <button id="focusView" class="nav-back-btn" type="button" aria-label="Hide controls" aria-pressed="false">Hide</button>
         </div>
     </header>
 
@@ -87,7 +86,6 @@
     <section id="dialogueCard">
         <div class="dialogue-meta-row">
             <div class="dialogue-speaker-tag">
-                <span>👤</span>
                 <span id="speakerLabel">Avatar Thought</span>
             </div>
             <div class="dock-heading">
@@ -100,13 +98,12 @@
             </div>
         </div>
 
-        <div id="thoughtBubble">
-            Start AR to place the scene.
-        </div>
-
         <div class="dialogue-footer-actions">
-            <span class="dialogue-hint-text">Tap to listen 🔊</span>
-            <button class="dialogue-btn-pill" id="nextThoughtBtnQuick">↻ Next</button>
+            <button type="button" class="dialogue-play">
+                <span id="thoughtBubble">Start AR to place the scene.</span>
+                <span class="dialogue-hint-text">Tap to listen</span>
+            </button>
+            <button class="dialogue-btn-pill" id="nextThoughtBtnQuick">Next</button>
         </div>
     </section>
 
@@ -133,7 +130,7 @@
 
         <div class="dock-header-bar">
             <button type="button" id="dockToggleBtn" aria-expanded="false">
-                <span class="dock-header-title" id="dockHeaderTitle">📋 Step 1: Quick Check</span>
+                <span class="dock-header-title" id="dockHeaderTitle">Quick check</span>
                 <span id="dockToggleArrow">Open</span>
             </button>
         </div>

@@ -1,4 +1,4 @@
-import { initializeWorkplaceAr } from "./workplace-ar.js";
+import { initializeWorkplaceAr } from "./workplace-ar.js?v=2";
 
 /* ----------------------------------------------------
    1. AVATAR THOUGHT DATA & AUDIO CONFIGURATION
@@ -54,7 +54,7 @@ const interactiveResponses = [
     badge: "Unhelpful",
     badgeClass: "badge-pitfall",
     styleClass: "style-pitfall",
-    userQuote: "Everyone is busy—stop complaining.",
+    userQuote: "Everyone is busy. Stop complaining.",
     avatarReply: "Great... Now I feel guilty on top of being completely drained.",
     safetyScore: 15,
     pressureScore: 90,

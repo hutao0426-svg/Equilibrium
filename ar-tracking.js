@@ -1,5 +1,5 @@
 import * as THREE from "./libs/three.js-r132/build/three.module.js";
-import { isIOS, showViewerTip } from "./ios-viewer.js";
+import { isIOS, showViewerTip } from "./ios-viewer.js?v=2";
 
 const surfaceHint = "Point your camera at a flat floor or tabletop and move slowly.";
 const maximumDistance = 4.5;
@@ -465,10 +465,11 @@ export function bindArTracking(startApp, resetApp) {
   function configurePreview() {
     viewerTip?.remove();
     document.title = document.title.replace("AR Demonstration", "3D Preview");
-    intro.querySelector(".intro-brand-caption").textContent = "Without AR";
+    intro.querySelector(".intro-brand-caption").textContent = "3D without AR";
+    intro.querySelector(".topic-return").href = "index.html#without-ar";
     startButton.querySelector(".start-label").textContent = "Start 3D activity";
     intro.querySelector(".topic-instruction span").textContent = "Start 3D activity";
-    exitButton.textContent = "Back to menu";
+    exitButton.textContent = "Topics";
     trackingLabel.textContent = "3D preview";
     document.getElementById("thoughtBubble").textContent = "Start the 3D preview to explore the scene.";
     document.getElementById("infoPanel").textContent = "Waiting for the 3D preview to start.";
@@ -535,7 +536,7 @@ export function bindArTracking(startApp, resetApp) {
     const { signal } = run.controller;
     startButton.disabled = true;
     trackingLabel.textContent = previewPage ? "3D preview" : "AR ready";
-    exitButton.textContent = previewPage ? "Back to menu" : "Exit AR";
+    exitButton.textContent = previewPage ? "Topics" : "Exit AR";
     startStatus.textContent = previewPage ? "Loading the 3D scene..." : "Starting AR and loading the scene...";
     document.body.dataset.arMode = previewPage ? "preview" : "surface";
 
@@ -549,7 +550,7 @@ export function bindArTracking(startApp, resetApp) {
       if (signal.aborted) return;
       if (previewPage) sizeControls.hidden = false;
 
-      resetButton.title = previewPage ? "Reset 3D scene view" : "Reposition scene";
+      resetButton.title = previewPage ? "Reset 3D scene view" : "Reset AR placement";
       resetButton.setAttribute("aria-label", resetButton.title);
       exitButton.hidden = false;
       startStatus.textContent = "";
