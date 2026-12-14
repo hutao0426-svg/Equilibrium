@@ -2,7 +2,6 @@
     color-scheme: dark;
     --muted: #bdcbe0;
     --mint: #82f5d6;
-    --rule: #45516b;
     font-family: "Plus Jakarta Sans", system-ui, sans-serif;
     color: #fafaff;
     background: #101631;
@@ -38,16 +37,21 @@ h1 {
 .anxiety { --topic: #d2b7ff; }
 .stress { --topic: #ff9ba8; }
 .burnout { --topic: #ffd37f; }
-.stories { display: grid; column-gap: 2.5rem; }
+.stories {
+    display: grid;
+    gap: clamp(.65rem, 2vw, 1.25rem);
+}
 .stories a {
     color: inherit;
     display: grid;
-    grid-template-columns: clamp(4.3rem, 23vw, 7rem) 1fr;
+    grid-template-columns: clamp(4.3rem, 22vw, 7rem) minmax(0, 1fr);
     gap: clamp(.65rem, 3vw, 1.25rem);
     align-items: center;
     text-decoration: none;
-    border-top: 1px solid var(--rule);
-    padding: .48rem 0;
+    background: #1a2542;
+    border: 1px solid #687c9d;
+    border-radius: 14px;
+    padding: .55rem clamp(.65rem, 3vw, 1.25rem);
 }
 .stories img { width: 100%; height: auto; }
 .stories h2 {
@@ -57,11 +61,13 @@ h1 {
     margin-bottom: .3rem;
 }
 .stories p { font-size: clamp(.92rem, 2vw, 1.03rem); line-height: 1.4; }
-.stories a:is(:hover, :focus-visible, :active) { background: #202b4c; }
+.stories a:is(:hover, :focus-visible, :active) {
+    background: #243356;
+    border-color: var(--topic);
+}
 .stories a:is(:hover, :focus-visible, :active) h2 { text-decoration: underline; }
 :focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
 .switch-mode {
-    border-top: 1px solid var(--rule);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
