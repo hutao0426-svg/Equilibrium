@@ -797,7 +797,7 @@ body {
     background: rgba(30, 41, 59, 0.95);
     border: 1px solid rgba(var(--primary-rgb), 0.35);
     border-radius: 16px;
-    padding: 18px;
+    padding: clamp(12px, 4vw, 18px);
     width: 100%;
     max-width: 390px;
     max-height: 100%;
@@ -823,14 +823,14 @@ body {
     border-radius: 6px;
     background: var(--primary-light);
     color: #0f172a;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     font-weight: 700;
 }
 
 .intro-card .topic-check p {
     margin: 0;
     color: #f8fafc;
-    font-size: 0.9rem;
+    font-size: 1rem;
     font-weight: 600;
 }
 
@@ -841,7 +841,7 @@ body {
 
 .intro-card .topic-check .q-opt-btn {
     min-height: 44px;
-    font-size: 0.83rem;
+    font-size: 0.9375rem;
     line-height: 1.35;
     justify-content: flex-start;
     gap: 9px;
@@ -862,7 +862,7 @@ body {
 
 .intro-card .topic-check .topic-feedback {
     color: #fecaca;
-    font-size: 0.82rem;
+    font-size: 0.9375rem;
 }
 
 .topic-check.is-complete {
@@ -912,7 +912,7 @@ body {
     background: rgba(var(--primary-rgb), 0.15);
     color: var(--primary-hover);
     border: 1px solid rgba(var(--primary-rgb), 0.3);
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     font-weight: 700;
     padding: 2px 7px;
     border-radius: 10px;
@@ -920,14 +920,14 @@ body {
 
 .intro-card h2 {
     color: var(--primary);
-    font-size: 1.15rem;
+    font-size: 1.25rem;
     font-weight: 800;
     margin: 0 0 6px 0;
 }
 
 .intro-card p {
-    color: #94a3b8;
-    font-size: 0.78rem;
+    color: #cbd5e1;
+    font-size: 0.875rem;
     line-height: 1.4;
     margin: 0 0 8px 0;
 }
@@ -949,7 +949,7 @@ body {
     padding: 9px;
     border-radius: 8px;
     cursor: pointer;
-    font-size: 0.85rem;
+    font-size: 0.9375rem;
     transition: all 0.2s;
 }
 
@@ -1220,7 +1220,7 @@ body[data-ar-mode] .nav-brand-title {
     padding: 8px;
     border-radius: 8px;
     cursor: pointer;
-    font-size: 0.82rem;
+    font-size: 0.9375rem;
     transition: all 0.2s;
 }
 
@@ -1419,7 +1419,7 @@ body[data-ar-mode] .nav-brand-title {
 
 /* Guide and dock details */
 .intro-brand-caption {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     color: #94a3b8;
 }
 
