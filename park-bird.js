@@ -4,6 +4,7 @@ import * as THREE from "./libs/three.js-r132/build/three.module.js";
 export function createBluebird() {
   const bird = new THREE.Group();
   bird.name = "Park bluebird";
+  bird.scale.setScalar(0.8);
   bird.rotation.y = 0.36;
   function plumage(parent, color, position, scale) {
     const mesh = new THREE.Mesh(

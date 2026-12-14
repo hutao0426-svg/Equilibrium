@@ -97,7 +97,7 @@ function noticePark(group) {
       message: "Notice the colour of the flowers. Now look for the tree." },
     { label: "Notice the tree", orb: [0.34, 0.21, -0.48], marker: [0.49, -0.39, -0.50],
       message: "Notice the shape of the tree. Now find the blue bird on the grass." },
-    { label: "Notice the bird", orb: [-0.34, -0.09, 0.37], marker: [-0.34, -0.392, 0.37],
+    { label: "Notice the bird", orb: [-0.34, -0.13, 0.37], marker: [-0.34, -0.392, 0.37],
       targets: birdParts,
       message: "You noticed the flowers, the tree and the bird. What can you see around you?" }
   ];
